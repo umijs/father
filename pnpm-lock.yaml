@@ -30,8 +30,8 @@ importers:
         specifier: ^4.7.18
         version: 4.7.18
       '@utoo/pack':
-        specifier: 1.6.6
-        version: 1.6.6(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7)
+        specifier: 1.6.12
+        version: 1.6.12(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7)
       '@vercel/ncc':
         specifier: 0.33.3
         version: 0.33.3
@@ -4294,8 +4294,8 @@ packages:
       pino: 7.11.0
     dev: false
 
-  /@utoo/pack-darwin-arm64@1.6.6:
-    resolution: {integrity: sha512-U50av54sRhV6kq7Sp33FpvhdLGf7Z7BTRALwYne28UFGEnKPMtNhxRqj96mJuMvkFDHU+QpyuCUN/8UjiGCosA==}
+  /@utoo/pack-darwin-arm64@1.6.12:
+    resolution: {integrity: sha512-M+tgrOX/G141ql6QZz6R1hAT9y8giovNWIJDF73qHrKvoTbqiilXM6RNcea14Xt2G7IY7sZ1oeAzAIkq3tvlQw==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [darwin]
@@ -4303,8 +4303,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-darwin-x64@1.6.6:
-    resolution: {integrity: sha512-pP2m80qvGeBuBRijTCy/FqbgbZF5HJdEdxNr4hzdNTHKmGuXUakZbFG0j/jS/Qc9q1kW2G8gr4ObCunrU3R8ng==}
+  /@utoo/pack-darwin-x64@1.6.12:
+    resolution: {integrity: sha512-D53XQ8ZPwDphvZkW4qqvM2zAnjIALK7oVXcCmkW8sRDwVkCWWeMCAKP+g/ISr/A3ZV9HA81ci1YbiM1Hi85KFw==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [darwin]
@@ -4312,8 +4312,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-arm64-gnu@1.6.6:
-    resolution: {integrity: sha512-3RCcJrUbUg65JdTpmlTnxK48ytFTIW3GYT2harnH1xl704yYb1XCgxazAV/jFpAdWAEmswxCxOlCy7Axw046nQ==}
+  /@utoo/pack-linux-arm64-gnu@1.6.12:
+    resolution: {integrity: sha512-Z1MYgWK7PQ9j1Uq8Ig/tY3VIW0oQ5B8+IkSwobwJmTPDNyREUl58BFbq9ZsiYqdMy7CQMcVxt4IAth9V0s+AuQ==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -4321,8 +4321,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-arm64-musl@1.6.6:
-    resolution: {integrity: sha512-dlB4ZP0EfgKNJxHqCnOB7MgU5uNUY2bzrjLrC7+hsvsR9HORCk9SgQf7RHvQYj+4VoWbmEieJVFHmCec/d4V2g==}
+  /@utoo/pack-linux-arm64-musl@1.6.12:
+    resolution: {integrity: sha512-3g9cYt+poUGaIOL/5IwavadpN2hTd/hl7PpLfov7fhIFVvV9613RoPFyU78G2+WFeGjt6oDRDeGN1UbGiufEWw==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -4330,8 +4330,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-x64-gnu@1.6.6:
-    resolution: {integrity: sha512-dzFhbF6oq6Ls2O5zgBaEosZSXm+JeHBLeB+kkZeIXZ0TvloExGTJrL03yxdK/pKsDb8LorD6Umx0OZ2qcMg/6w==}
+  /@utoo/pack-linux-x64-gnu@1.6.12:
+    resolution: {integrity: sha512-G3YVez2RrtyUHHo/CdmNSnWR8V5XYsNTef14v7G+H78nqNcaS+QuWs7I5WlgNJ4AwJN3VjTw3mka2mXxuPXr5g==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -4339,8 +4339,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-x64-musl@1.6.6:
-    resolution: {integrity: sha512-cFLbMFDRQEm88Uq8Wo/Z13kJCkA+VI7ToOX10dsaReeYoOByiNeMQlX2lnAav6HysRjPyXqOiIF6EB4u53pK6A==}
+  /@utoo/pack-linux-x64-musl@1.6.12:
+    resolution: {integrity: sha512-qZrL0cKbqqhevdvE1Zj3EFJp9nyZAt8lXjy86D+onAp/Ln20CdDH8lFLr8crq/1L02+JFR1VCyF//5c3MwMLTw==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -4348,16 +4348,16 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-shared@1.6.6:
-    resolution: {integrity: sha512-UdenopOBtA4URKSgYoNB9RUPNrLDfS1SP/KBcuhAYPZLugrJTK8+DKtHQcyHvxR7gU2gfsJEJhwiKP4RjF7ELg==}
+  /@utoo/pack-shared@1.6.12:
+    resolution: {integrity: sha512-XA/A0r34/vcVBi900CavOA5p8IopuFwKXfo2KxsoNTsnO/ZiFMgDwP8HAkaedm9odG4unsC4+VxNpG1vcKsmLA==}
     engines: {node: '>= 20'}
     dependencies:
       '@babel/code-frame': 7.22.5
       picocolors: 1.1.1
     dev: false
 
-  /@utoo/pack-win32-x64-msvc@1.6.6:
-    resolution: {integrity: sha512-hskzr9nLhl0mdhCz7IDLfaUhq7/ES2advWMVy4S3ICOb3LXf+H+IqOMUAyVGQXJbCDxXMXtbZ3Jo2QIt1ZOr4Q==}
+  /@utoo/pack-win32-x64-msvc@1.6.12:
+    resolution: {integrity: sha512-A6oWoggmL8EMP8ovd2QDu3mLloxjZoKs1+/x1oPBAUEbF6IM7TekCtpoORSXrtMoKyGKYW5SD0S9FvDpMjitww==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [win32]
@@ -4365,24 +4365,27 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack@1.6.6(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7):
-    resolution: {integrity: sha512-fEkqNCzDi/pANmH3xyKDGsSPRxWK/njQueQ5F4TjDRo3iMasx9eQ5usosCcEetvShvQUo0SC+UZ4ai1eh87SMw==}
+  /@utoo/pack@1.6.12(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7):
+    resolution: {integrity: sha512-rFG3ddv8eJe/M5mFq03Vhi3OysVYupdCv2lNhPXpQ0D7jkVXCKrWwA4eoN8WNmQUtEV3Rsoxr+4yBU7S1Hi4nw==}
     engines: {node: '>= 20'}
     peerDependencies:
       less: ^4.0.0
-      less-loader: ^12.0.0
-      postcss: 8.4.31
+      less-loader: ^11.1.0 || ^12.0.0
+      postcss: ^8.4.31
       resolve-url-loader: ^5.0.0
       sass: 1.54.0
       sass-loader: ^13.2.0
       styled-jsx: ^5.1.6
+    peerDependenciesMeta:
+      postcss:
+        optional: true
     dependencies:
       '@babel/code-frame': 7.22.5
       '@hono/node-server': 1.19.11(hono@4.12.8)
       '@hono/node-ws': 1.3.0(@hono/node-server@1.19.11)(hono@4.12.8)
       '@jridgewell/trace-mapping': 0.3.31
       '@swc/helpers': 0.5.23
-      '@utoo/pack-shared': 1.6.6
+      '@utoo/pack-shared': 1.6.12
       browserslist: 4.28.9
       domparser-rs: 0.0.7
       find-up: 4.1.0
@@ -4400,13 +4403,13 @@ packages:
       styled-jsx: 5.1.7(@babel/core@7.29.0)(react@16.14.0)
       ws: 8.18.2
     optionalDependencies:
-      '@utoo/pack-darwin-arm64': 1.6.6
-      '@utoo/pack-darwin-x64': 1.6.6
-      '@utoo/pack-linux-arm64-gnu': 1.6.6
-      '@utoo/pack-linux-arm64-musl': 1.6.6
-      '@utoo/pack-linux-x64-gnu': 1.6.6
-      '@utoo/pack-linux-x64-musl': 1.6.6
-      '@utoo/pack-win32-x64-msvc': 1.6.6
+      '@utoo/pack-darwin-arm64': 1.6.12
+      '@utoo/pack-darwin-x64': 1.6.12
+      '@utoo/pack-linux-arm64-gnu': 1.6.12
+      '@utoo/pack-linux-arm64-musl': 1.6.12
+      '@utoo/pack-linux-x64-gnu': 1.6.12
+      '@utoo/pack-linux-x64-musl': 1.6.12
+      '@utoo/pack-win32-x64-msvc': 1.6.12
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
