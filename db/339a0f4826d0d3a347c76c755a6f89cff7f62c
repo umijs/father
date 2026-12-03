@@ -1,0 +1,23 @@
+boilerplate/package.json
+  s_3d4ccbcaa79061::t_c5b448bd5afac5 3
+package.json
+  s_3d4ccbcaa79061::t_c5b448bd5afac5 3,53
+pnpm-lock.yaml
+  s_3d4ccbcaa79061::t_f5c91dc3302ee3 33-34,4297-4298,4306-4307,4315-4316,4324-4325,4333-4334,4342-4343,4351-4352,4359-4360,4368-4369,4373-4374,4379-4381,4388,4406-4412
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "db339a0f4826d0d3a347c76c755a6f89cff7f62c",
+  "prompts": {},
+  "sessions": {
+    "s_3d4ccbcaa79061": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1cd9f-5c67-7253-bc9c-ff16038b5d43",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
