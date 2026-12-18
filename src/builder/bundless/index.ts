@@ -184,7 +184,9 @@ async function runTransformFiles(
     const results = await Promise.all(bundlessPromises);
     lodash.forEach(results, (item) => {
       if (item) {
-        declarationFileMap.set(item[0], {
+        // Match TypeScript's slash-separated source names for both output
+        // directory lookups and failOnError checks. Keep output dirs native.
+        declarationFileMap.set(winPath(item[0]), {
           outputDir: item[1],
           compiler: item[2],
           failOnError: item[3],

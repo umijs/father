@@ -217,6 +217,27 @@ test('tsgo explains how to install the compiler when missing', () => {
   expect(result.log).toContain('@typescript/native@npm:typescript@^7.1.2');
 });
 
+test('strict tsgo builds match nested source paths on fresh and cached loads', () => {
+  configureTsgo();
+  configure({ declaration: true, declarationMap: true });
+  write('src/nested/index.ts', 'export const nested = 2;');
+
+  for (let run = 0; run < 2; run++) {
+    expect(build(true)).toMatchObject({ status: 0 });
+    const dir = path.join(cwd, 'dist/esm');
+    expect(fs.readFileSync(path.join(dir, 'index.d.ts'), 'utf8')).toContain(
+      'export declare const value = 1;',
+    );
+    const nested = path.join(dir, 'nested/index.d.ts');
+    expect(fs.readFileSync(nested, 'utf8')).toContain(
+      'export declare const nested = 2;',
+    );
+    expect(
+      JSON.parse(fs.readFileSync(`${nested}.map`, 'utf8')).sources,
+    ).toEqual(['../../../src/nested/index.ts']);
+  }
+});
+
 test('tsgo does not overwrite or conflict with existing declaration inputs', () => {
   configureTsgo();
   write(
