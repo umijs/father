@@ -1,0 +1,66 @@
+docs/config.en-US.md
+  s_beea067a4ecef1::t_120952ae485c51 51-53,82
+  s_beea067a4ecef1::t_31d197de42201a 47,49
+src/builder/bundless/dts/tsgoCli.ts
+  s_beea067a4ecef1::t_267cb1699d1b6d 1-71,73,78-93,98-110
+  s_beea067a4ecef1::t_6f12e1e7be00ee 74-77,94-97
+  s_beea067a4ecef1::t_a3a03d174ba562 72
+src/builder/bundless/dts/index.ts
+  s_beea067a4ecef1::t_a3a03d174ba562 131-136
+  s_beea067a4ecef1::t_98c1f40e0a9bd5 121-123,130
+  s_beea067a4ecef1::t_b4d7748ad46c05 9-13,124-129
+tests/tsgo.test.ts
+  s_beea067a4ecef1::t_432fb4cc4c45d1 1,110,112,135-137
+  s_beea067a4ecef1::t_5f0d3d7e99aa2d 41-43,50-53,66-69,82-85,114-116,126-128
+  s_beea067a4ecef1::t_72b7e6c9009762 5,10,23-25,31,36-40,44,59,62-63,70-81,111,113,117-125,129-134
+  s_beea067a4ecef1::t_675dcde186e2a6 138-139
+docs/config.md
+  s_beea067a4ecef1::t_31d197de42201a 62,64,68
+  s_beea067a4ecef1::t_120952ae485c51 66,97
+  s_beea067a4ecef1::t_cf6c18ebe0a805 67
+tests/dts-build.test.ts
+  s_beea067a4ecef1::t_4b0311f5039654 185-187
+  s_beea067a4ecef1::t_9f9c8fb3ea41f6 5,143-145,150-167,170,173-184,188-207
+  s_beea067a4ecef1::t_432fb4cc4c45d1 259
+  s_beea067a4ecef1::t_783789e9aa6428 208
+src/builder/bundless/dts/tsgo.ts
+  s_beea067a4ecef1::t_947f214aa3f5f8 26-27,29-33,48-49,51-54,73-77,81-84,93-96,106-107,239-242
+  s_beea067a4ecef1::t_a3a03d174ba562 91,97-105,108-110,112-113,119,237-238,243-246,273
+  s_beea067a4ecef1::t_98c1f40e0a9bd5 4,8,21-23,25,28,34-35,37,45-47,50,56-57,59,61-62,66,72,78-80,85-90,116,118,184,231-236,247-249,254,256
+  s_beea067a4ecef1::t_2c8e74efd3dd99 92
+src/types.ts
+  s_beea067a4ecef1::t_120952ae485c51 114-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "ea21f5c2723ad0ed469de2f39fe2a69fc0df576b",
+  "prompts": {},
+  "sessions": {
+    "s_beea067a4ecef1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2874a-6879-7f33-a452-67eca5235668",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_120952ae485c51": 9,
+    "t_267cb1699d1b6d": 9,
+    "t_31d197de42201a": 9,
+    "t_432fb4cc4c45d1": 9,
+    "t_4b0311f5039654": 9,
+    "t_5f0d3d7e99aa2d": 9,
+    "t_6f12e1e7be00ee": 9,
+    "t_72b7e6c9009762": 9,
+    "t_947f214aa3f5f8": 9,
+    "t_98c1f40e0a9bd5": 9,
+    "t_9f9c8fb3ea41f6": 9,
+    "t_a3a03d174ba562": 9,
+    "t_b290341550350b": 9,
+    "t_b4d7748ad46c05": 9,
+    "t_b932ed7dcf1cd0": 9
+  }
+}
