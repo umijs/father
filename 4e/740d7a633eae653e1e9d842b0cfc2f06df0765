@@ -1,0 +1,26 @@
+pnpm-lock.yaml
+  s_cb59dff99b8982::t_153be6678e0fa6 33-34,4297-4298,4306-4307,4315-4316,4324-4325,4333-4334,4342-4343,4351-4352,4359-4360,4368-4369,4385,4403-4409
+package.json
+  s_cb59dff99b8982::t_b59b96cc3ddc2a 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "4e740d7a633eae653e1e9d842b0cfc2f06df0765",
+  "prompts": {},
+  "humans": {
+    "h_dc953829499615": {
+      "author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_cb59dff99b8982": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a13420-6ef4-7043-9bac-fee25862981d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
