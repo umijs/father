@@ -59,11 +59,13 @@ export default {
 
 #### 使用原生 TypeScript 编译器
 
-`tsgo` 通过 [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) 的 `typescript/async` 入口执行类型检查，在内存中生成 `.d.ts`，启用 `declarationMap` 时还会生成 `.d.ts.map`。
+`tsgo` 优先通过 [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) 的 `typescript/async` 入口执行类型检查，在内存中生成 `.d.ts`，启用 `declarationMap` 时还会生成 `.d.ts.map`。
 
-此模式要求 TypeScript 7.1.2 或更高版本，以及支持 [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) 的 Node.js（20.x 从 20.16.0 起，22.x 从 22.3.0 起，或更新的 LTS 版本）。
+使用 Compiler API 需要 TypeScript 7.1.2 或更高版本，以及支持 [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) 的 Node.js（20.x 从 20.16.0 起，22.x 从 22.3.0 起，或更新的 LTS 版本）。
 
-1. 在项目中安装或升级 TypeScript。如果之前使用 `@typescript/native-preview`，请将它替换为以下依赖。
+如果 TypeScript 或 Node.js 版本不满足要求，father 会继续使用项目中 TypeScript 7 或 `@typescript/native-preview` 的命令行编译器（CLI），并提示升级。后续版本将移除 CLI 回退。使用 Compiler API 时发生的编译错误会直接报告，不会触发回退。
+
+1. 如需使用 Compiler API，请在项目中安装或升级 TypeScript。如果之前使用 `@typescript/native-preview`，请将它替换为以下依赖。
 
 ```bash
 pnpm add -D "typescript@^7.1.2"
@@ -92,7 +94,7 @@ export default {
 };
 ```
 
-father 仅在启用 `tsgo` 时检查这些依赖，优先使用项目中符合版本要求的 `typescript`，其次是 `@typescript/native` 别名。
+father 仅在启用 `tsgo` 时检查这些依赖。查找 Compiler API 时，father 优先使用项目中符合版本要求的 `typescript`，其次是 `@typescript/native` 别名。
 
 ### extraBabelPlugins
 

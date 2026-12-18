@@ -1,9 +1,11 @@
 import { chalk, semver, winPath } from '@umijs/utils';
 import { createRequire } from 'module';
 import path from 'path';
+import type { ParsedCommandLine } from 'typescript';
 import type * as ts7 from 'typescript7/dist/api/async/api';
 import { pathToFileURL } from 'url';
 import { logger } from '../../../utils';
+import { emitWithCli, resolveCliEntry } from './tsgoCli';
 
 type TsgoOptions = {
   cwd: string;
@@ -16,15 +18,23 @@ type DeclarationOutput = {
   sourceFile: string;
 };
 
-// Resolve at the project, even when father has its own legacy TypeScript.
-export function resolveTsgoApi(cwd: string) {
+// Prefer a compatible API over any CLI, including an older direct installation
+// alongside a newer alias. Never retry a failed compilation with another tool.
+export function resolveTsgoCompiler(cwd: string) {
   const projectRequire = createRequire(path.resolve(cwd, 'package.json'));
-  for (const name of ['typescript', '@typescript/native']) {
+  const supportsApi =
+    'getBuiltinModule' in process &&
+    typeof process.getBuiltinModule === 'function';
+  let cli: string | undefined;
+  for (const name of [
+    'typescript',
+    '@typescript/native',
+    '@typescript/native-preview',
+  ]) {
+    const preview = name === '@typescript/native-preview';
+    let packagePath: string;
     try {
-      const { version } = projectRequire(`${name}/package.json`);
-      if (semver.satisfies(version, '>=7.1.2')) {
-        return projectRequire.resolve(`${name}/async`);
-      }
+      packagePath = projectRequire.resolve(`${name}/package.json`);
     } catch (error: any) {
       if (
         error.code !== 'MODULE_NOT_FOUND' &&
@@ -32,50 +42,86 @@ export function resolveTsgoApi(cwd: string) {
       ) {
         throw error;
       }
+      continue;
     }
+    const { version, bin } = projectRequire(packagePath);
+    if (!preview && (!semver.valid(version) || semver.major(version) < 7))
+      continue;
+    if (supportsApi && !preview && semver.satisfies(version, '>=7.1.2')) {
+      return {
+        kind: 'api',
+        entry: projectRequire.resolve(`${name}/async`),
+      } as const;
+    }
+    cli ??= resolveCliEntry(path.dirname(packagePath), name, bin);
+    if (cli && !supportsApi) break;
   }
+  if (cli) return { kind: 'cli', entry: cli } as const;
   throw new Error(
-    'dts.compiler: "tsgo" requires TypeScript >=7.1.2. Install or upgrade to ' +
-      '`typescript@^7.1.2` or `@typescript/native@npm:typescript@^7.1.2`. ' +
-      '`@typescript/native-preview` is no longer supported.',
+    'dts.compiler: "tsgo" requires a native TypeScript compiler. Install ' +
+      '`typescript@^7.1.2` or `@typescript/native@npm:typescript@^7.1.2`.',
   );
 }
 
-function loadTsgoApi(cwd: string): Promise<typeof ts7> {
-  const entry = resolveTsgoApi(cwd);
+function loadTsgoApi(entry: string): Promise<typeof ts7> {
   // Keep native import() for this ESM-only client in father's CommonJS build.
   const importModule = new Function('url', 'return import(url)');
   return importModule(pathToFileURL(entry).href);
 }
 
-function getCompilerOptions(config: ts7.ParsedCommandLine, configPath: string) {
-  // The parser still returns baseUrl and the directory that declared paths,
-  // including when inherited. TS 7 rejects baseUrl during compilation.
-  const options: ts7.RawCompilerOptions & { pathsBasePath?: string } = {
-    ...config.options,
+function absolutePaths(
+  options: {
+    paths?: Record<string, string[]>;
+    baseUrl?: string;
+    pathsBasePath?: unknown;
+  },
+  configPath: string,
+) {
+  if (!options.paths) return;
+  const base =
+    options.baseUrl ||
+    (options.pathsBasePath as string) ||
+    path.dirname(configPath);
+  return Object.fromEntries(
+    Object.entries(options.paths).map(([pattern, targets]) => [
+      pattern,
+      targets.map((target) => winPath(path.resolve(base, target))),
+    ]),
+  );
+}
+
+function declarationOptions(options: {
+  noEmit?: boolean;
+  declarationMap?: boolean;
+}) {
+  if (options.noEmit) {
+    logger.warn(
+      'tsconfig.json `noEmit` is true, will not emit declaration files!',
+    );
+    return;
+  }
+  return {
     declaration: true,
     emitDeclarationOnly: true,
+    declarationMap:
+      options.declarationMap ?? process.env.NODE_ENV === 'development',
+  };
+}
+
+function getCompilerOptions(config: ts7.ParsedCommandLine, configPath: string) {
+  const declarations = declarationOptions(config.options);
+  if (!declarations) return;
+  // The parser still returns baseUrl and the directory that declared paths,
+  // including when inherited. TS 7 rejects baseUrl during compilation.
+  const options: ts7.RawCompilerOptions = {
+    ...config.options,
+    paths: absolutePaths(config.options, configPath),
+    ...declarations,
     // Only father writes files. Existing declarations in outDir can also be
     // inputs on a rebuild and must not block in-memory emit with TS5055.
     suppressOutputPathCheck: true,
   };
-  if (options.paths) {
-    const base =
-      options.baseUrl || options.pathsBasePath || path.dirname(configPath);
-    options.paths = Object.fromEntries(
-      Object.entries(options.paths).map(([pattern, targets]) => [
-        pattern,
-        targets.map((target) => winPath(path.resolve(base, target))),
-      ]),
-    );
-  }
   delete options.baseUrl;
-  if (
-    process.env.NODE_ENV === 'development' &&
-    options.declarationMap !== false
-  ) {
-    options.declarationMap = true;
-  }
   return options;
 }
 
@@ -135,7 +181,7 @@ function rewriteDtsPaths(
 }
 
 function collectDeclarations(
-  outputFiles: ts7.EmitOutput['outputFiles'],
+  outputFiles: ReadonlyMap<string, { sourceFileName?: string; text: string }>,
   inputFiles: string[],
   getOutputDir: TsgoOptions['getOutputDir'],
   paths: ts7.RawCompilerOptions['paths'],
@@ -182,12 +228,32 @@ function collectDeclarations(
   return output;
 }
 
+export async function getDeclarationsByTsgoCli(
+  inputFiles: string[],
+  opts: TsgoOptions,
+  config: ParsedCommandLine,
+  entry: string,
+): Promise<DeclarationOutput[]> {
+  const declarations = declarationOptions(config.options);
+  if (!declarations) return [];
+  const paths = absolutePaths(
+    config.options,
+    config.options.configFilePath as string,
+  );
+  const output = await emitWithCli(entry, opts.cwd, {
+    ...config,
+    options: { ...config.options, ...declarations, paths },
+  });
+  return collectDeclarations(output, inputFiles, opts.getOutputDir, paths);
+}
+
 export async function getDeclarationsByTsgo(
   inputFiles: string[],
   opts: TsgoOptions,
   configPath: string,
+  entry: string,
 ): Promise<DeclarationOutput[]> {
-  const ts = await loadTsgoApi(opts.cwd);
+  const ts = await loadTsgoApi(entry);
   const api = new ts.API({ cwd: opts.cwd });
   const report = (diagnostics: readonly ts7.Diagnostic[]) => {
     if (!diagnostics.length) return;
@@ -203,13 +269,8 @@ export async function getDeclarationsByTsgo(
   try {
     const config = await api.parseConfigFile(configPath);
     report(config.errors);
-    if (config.options.noEmit) {
-      logger.warn(
-        'tsconfig.json `noEmit` is true, will not emit declaration files!',
-      );
-      return [];
-    }
     const options = getCompilerOptions(config, configPath);
+    if (!options) return [];
     const program = await api.createProgram(config.fileNames, options, {
       projectReferences: config.projectReferences,
     });

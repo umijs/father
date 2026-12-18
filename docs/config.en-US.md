@@ -44,11 +44,13 @@ export default {
 
 #### **Using the native TypeScript compiler**
 
-`tsgo` uses the `typescript/async` entry point of the [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) to check types and generate `.d.ts` files in memory. It also generates `.d.ts.map` files when `declarationMap` is enabled.
+When available, `tsgo` uses the `typescript/async` entry point of the [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) to check types and generate `.d.ts` files in memory. It also generates `.d.ts.map` files when `declarationMap` is enabled.
 
-This mode requires TypeScript 7.1.2 or later and a Node.js release that supports [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) (20.x from 20.16.0, 22.x from 22.3.0, or a newer LTS release).
+The Compiler API requires TypeScript 7.1.2 or later and a Node.js release that supports [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) (20.x from 20.16.0, 22.x from 22.3.0, or a newer LTS release).
 
-1. Install or upgrade TypeScript in your project. If you use `@typescript/native-preview`, replace it with the dependency below.
+If your TypeScript or Node.js version is too old for the API, Father uses the CLI from your project's TypeScript 7 or `@typescript/native-preview` package and warns you to upgrade. A future release will remove this fallback. Compilation errors from the API are reported directly and never trigger a CLI retry.
+
+1. To use the Compiler API, install or upgrade TypeScript in your project. If you use `@typescript/native-preview`, replace it with the dependency below.
 
 ```bash
 pnpm add -D "typescript@^7.1.2"
@@ -77,7 +79,7 @@ export default {
 };
 ```
 
-Father checks these dependencies only when `tsgo` is enabled. It looks for a compatible version of `typescript` in your project first, then checks the `@typescript/native` alias.
+Father checks these dependencies only when `tsgo` is enabled. For the Compiler API, it looks for a compatible version of `typescript` in your project first, then checks the `@typescript/native` alias.
 
 ### **extraBabelPlugins**
 

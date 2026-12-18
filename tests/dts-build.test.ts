@@ -2,6 +2,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { pathToFileURL } from 'url';
 
 let cwd: string;
 
@@ -139,19 +140,71 @@ test('formats inherit failOnError and subdirectory overrides can disable it', ()
   expect(build()).toMatchObject({ status: 0 });
 });
 
-function configureTsgo() {
+function configureTsgo(
+  compiler: 'api' | 'typescript' | '@typescript/native-preview' = 'api',
+) {
   write(
     '.fatherrc.js',
     "export default { esm: { dts: { compiler: 'tsgo', failOnError: true } } };",
   );
+  const native = path.dirname(require.resolve('typescript7/package.json'));
+  if (compiler !== 'api') {
+    // Simulate the legacy package layout but run a real compiler on the CLI.
+    const dir = `node_modules/${compiler}`;
+    const bin = compiler === 'typescript' ? 'tsc' : 'tsgo';
+    write(
+      `${dir}/package.json`,
+      JSON.stringify({
+        name: compiler,
+        version: compiler === 'typescript' ? '7.0.2' : '7.0.0-dev.20260629.1',
+        bin: { [bin]: `./bin/${bin}.js` },
+      }),
+    );
+    const cli = pathToFileURL(path.join(native, 'lib/tsc.js')).href;
+    write(`${dir}/bin/${bin}.js`, `import(${JSON.stringify(cli)});`);
+    return;
+  }
+
   const modules = path.join(cwd, 'node_modules');
   fs.mkdirSync(modules, { recursive: true });
-  fs.symlinkSync(
-    path.dirname(require.resolve('typescript7/package.json')),
-    path.join(modules, 'typescript'),
-    'junction',
-  );
+  fs.symlinkSync(native, path.join(modules, 'typescript'), 'junction');
 }
+
+test.each(['typescript', '@typescript/native-preview'] as const)(
+  'tsgo uses the legacy %s CLI and recommends upgrading',
+  (compiler) => {
+    configureTsgo(compiler);
+    configure({ declaration: true, declarationMap: true });
+    const result = build();
+    expect(result.status).toBe(0);
+    expect(result.log).toContain('7.1.2');
+    const declaration = path.join(cwd, 'dist/esm/index.d.ts');
+    expect(fs.readFileSync(declaration, 'utf8')).toContain(
+      'export declare const value = 1;',
+    );
+    expect(
+      JSON.parse(fs.readFileSync(`${declaration}.map`, 'utf8')),
+    ).toMatchObject({
+      file: 'index.d.ts',
+      sources: ['../../src/index.ts'],
+    });
+  },
+);
+
+test('failOnError detects missing declarations after a successful CLI exit', () => {
+  configureTsgo('@typescript/native-preview');
+  configure({ declaration: true });
+  write(
+    'node_modules/@typescript/native-preview/bin/tsgo.js',
+    'require("fs").writeFileSync("tsgo-called", "");',
+  );
+  const result = build();
+  expect(fs.existsSync(path.join(cwd, 'tsgo-called'))).toBe(true);
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('No declaration files emitted for');
+  expect(result.log).toContain('src/index.ts');
+  expect(hasDeclaration()).toBe(false);
+});
 
 test('tsgo explains how to install the compiler when missing', () => {
   write(
@@ -203,6 +256,7 @@ test('tsgo reports type errors even when declaration emit is allowed', () => {
   const result = build();
   expect(result.status).toBe(1);
   expect(result.log).toContain('TS2322');
+  expect(result.log).not.toContain('legacy CLI');
   expect(result.log).toContain('src/index.ts');
   expect(hasDeclaration()).toBe(false);
 });

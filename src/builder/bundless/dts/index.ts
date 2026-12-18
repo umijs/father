@@ -6,7 +6,11 @@ import tsPathsTransformer from 'typescript-transform-paths';
 import { IFatherDtsCompilerTypes } from '../../../types';
 import { getCache, getCachePath, logger } from '../../../utils';
 import { getContentHash } from '../../utils';
-import { getDeclarationsByTsgo } from './tsgo';
+import {
+  getDeclarationsByTsgo,
+  getDeclarationsByTsgoCli,
+  resolveTsgoCompiler,
+} from './tsgo';
 
 const tsconfigCache = new AsyncLocalStorage<{
   paths: Map<string, string | undefined>;
@@ -114,9 +118,22 @@ export default async function getDeclarations(
 ) {
   if (opts.compiler === IFatherDtsCompilerTypes.TSGO) {
     const configPath = getTsconfigPath(opts.cwd);
-    return configPath
-      ? getDeclarationsByTsgo(inputFiles, opts, configPath)
-      : [];
+    if (!configPath) return [];
+    const compiler = resolveTsgoCompiler(opts.cwd);
+    if (compiler.kind === 'api') {
+      return getDeclarationsByTsgo(
+        inputFiles,
+        opts,
+        configPath,
+        compiler.entry,
+      );
+    }
+    return getDeclarationsByTsgoCli(
+      inputFiles,
+      opts,
+      getTsconfig(opts.cwd)!,
+      compiler.entry,
+    );
   }
 
   const cache = getCache('bundless-dts');
