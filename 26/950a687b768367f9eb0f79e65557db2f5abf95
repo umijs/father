@@ -1,0 +1,21 @@
+src/builder/utils.ts
+  s_cb59dff99b8982::t_0214c61c840aea 173-180,182,195,201,228
+tests/utoo-pack.config.test.ts
+  s_cb59dff99b8982::t_6cbc31db6a484e 4,61-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "26950a687b768367f9eb0f79e65557db2f5abf95",
+  "prompts": {},
+  "sessions": {
+    "s_cb59dff99b8982": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a13420-6ef4-7043-9bac-fee25862981d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  }
+}
