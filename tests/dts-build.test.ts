@@ -139,26 +139,92 @@ test('formats inherit failOnError and subdirectory overrides can disable it', ()
   expect(build()).toMatchObject({ status: 0 });
 });
 
-test('failOnError fails when tsgo exits successfully without writing a declaration', () => {
-  configure({ declaration: true });
+function configureTsgo() {
   write(
     '.fatherrc.js',
     "export default { esm: { dts: { compiler: 'tsgo', failOnError: true } } };",
   );
-  write(
-    'node_modules/@typescript/native-preview/package.json',
-    '{"name":"@typescript/native-preview","bin":{"tsgo":"bin/tsgo.js"}}',
+  const modules = path.join(cwd, 'node_modules');
+  fs.mkdirSync(modules, { recursive: true });
+  fs.symlinkSync(
+    path.dirname(require.resolve('typescript7/package.json')),
+    path.join(modules, 'typescript'),
+    'junction',
   );
-  write(
-    'node_modules/@typescript/native-preview/bin/tsgo.js',
-    'require("fs").writeFileSync("tsgo-called", "");',
-  );
+}
 
+test('tsgo explains how to install the compiler when missing', () => {
+  write(
+    '.fatherrc.js',
+    "export default { esm: { dts: { compiler: 'tsgo' } } };",
+  );
+  configure({ declaration: true });
   const result = build();
-  expect(fs.existsSync(path.join(cwd, 'tsgo-called'))).toBe(true);
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('@typescript/native@npm:typescript@^7.1.2');
+});
+
+test('tsgo does not overwrite or conflict with existing declaration inputs', () => {
+  configureTsgo();
+  write(
+    'tsconfig.json',
+    JSON.stringify({
+      compilerOptions: {
+        declaration: true,
+        rootDir: 'src',
+        outDir: 'generated',
+      },
+      include: ['src', 'generated'],
+      exclude: ['node_modules'],
+    }),
+  );
+  write('generated/index.d.ts', 'export declare const previous: number;');
+  expect(build()).toMatchObject({ status: 0 });
+  expect(hasDeclaration()).toBe(true);
+  expect(
+    fs.readFileSync(path.join(cwd, 'generated/index.d.ts'), 'utf8'),
+  ).toContain('previous');
+});
+
+test('tsgo reports declaration emit diagnostics', () => {
+  configureTsgo();
+  configure({ declaration: true });
+  write('src/index.ts', 'export const Value = class { private x = 1 };');
+  const result = build();
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('TS4094');
+  expect(hasDeclaration()).toBe(false);
+});
+
+test('tsgo reports type errors even when declaration emit is allowed', () => {
+  configureTsgo();
+  configure({ declaration: true });
+  write('src/index.ts', 'export const invalid: string = 1;');
+  const result = build();
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('TS2322');
+  expect(result.log).toContain('src/index.ts');
+  expect(hasDeclaration()).toBe(false);
+});
+
+test('tsgo reports errors outside the build that block declaration emit', () => {
+  configureTsgo();
+  configure({ declaration: true, noEmitOnError: true });
+  write('outside/index.ts', 'export const invalid: string = 1;');
+  const result = build();
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('TS2322');
+  expect(result.log).toContain('outside/index.ts');
+  expect(hasDeclaration()).toBe(false);
+});
+
+test('failOnError fails when tsgo returns no declarations', () => {
+  configureTsgo();
+  configure({ declaration: true, noEmit: true });
+  const result = build();
   expect(result).toMatchObject({
     status: 1,
-    log: expect.stringContaining('Declaration generation failed.'),
+    log: expect.stringContaining('No declaration files emitted for'),
   });
   expect(result.log).toContain('src/index.ts');
   expect(hasDeclaration()).toBe(false);

@@ -111,7 +111,8 @@ export interface IFatherDtsConfig {
   /**
    * declaration compiler
    * @default tsc
-   * @experimental tsgo requires TypeScript 7 (direct or @typescript/native alias) or @typescript/native-preview
+   * @experimental tsgo requires TypeScript >=7.1.2 (direct or `@typescript/native` alias)
+   * and a Node.js release with `process.getBuiltinModule`.
    */
   compiler?: `${IFatherDtsCompilerTypes}`;
 
