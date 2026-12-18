@@ -1,0 +1,29 @@
+src/builder/bundless/index.ts
+  s_beea067a4ecef1::t_615f62a34da6a8 187-189
+tests/dts-build.test.ts
+  s_beea067a4ecef1::t_323b8e4f672408 235-237
+  s_beea067a4ecef1::t_e1e97855a236ef 220-234,238-240
+src/builder/bundless/loaders/index.ts
+  s_beea067a4ecef1::t_615f62a34da6a8 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "318f7271230a3eb90fb92f28d220f340163b779f",
+  "prompts": {},
+  "sessions": {
+    "s_beea067a4ecef1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2874a-6879-7f33-a452-67eca5235668",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_323b8e4f672408": 11,
+    "t_615f62a34da6a8": 11,
+    "t_e1e97855a236ef": 11
+  }
+}
