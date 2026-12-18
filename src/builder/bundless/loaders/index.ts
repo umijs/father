@@ -68,9 +68,8 @@ function dealResult(result: any, args: ILoaderArgs) {
   );
   // prepare for declaration
   if (result.options.declaration) {
-    // use winPath because ts compiler will convert to posix path
     return [
-      winPath(args.fileAbsPath),
+      args.fileAbsPath,
       path.dirname(fileDistAbsPath),
       args.opts.config.dts?.compiler,
       args.opts.config.dts?.failOnError,

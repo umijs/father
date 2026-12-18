@@ -27,7 +27,7 @@ Father supports the following configuration options.
 
 - **Type**: `{ compiler?: "tsc" | "tsgo"; failOnError?: boolean }`
 - **Default**: `{ compiler: "tsc", failOnError: false }`
-- Configures TypeScript declaration generation. Father uses the built-in TypeScript Compiler API by default. Set `compiler` to `"tsgo"` to generate `.d.ts` files with the TypeScript 7 native compiler or the legacy tsgo preview.
+- Configures TypeScript declaration generation. The default `tsc` uses Father's built-in TypeScript compiler. Set `compiler` to `"tsgo"` to use the native TypeScript compiler installed in your project.
 
 #### **Failing the build when declarations are missing**
 
@@ -44,28 +44,30 @@ export default {
 
 #### **Using the native TypeScript compiler**
 
-Setting `compiler` to `"tsgo"` uses the [TypeScript 7 native compiler](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) to generate declaration files. It keeps type checking while improving declaration generation performance. The `tsgo` configuration name is preserved for compatibility with projects that already enabled this mode.
+When available, `tsgo` uses the `typescript/async` entry point of the [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) to check types and generate `.d.ts` files in memory. It also generates `.d.ts.map` files when `declarationMap` is enabled.
 
-1. Install TypeScript 7 as a development dependency:
+The Compiler API requires TypeScript 7.1.2 or later and a Node.js release that supports [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) (20.x from 20.16.0, 22.x from 22.3.0, or a newer LTS release).
+
+If your TypeScript or Node.js version is too old for the API, Father uses the CLI from your project's TypeScript 7 or `@typescript/native-preview` package and warns you to upgrade. A future release will remove this fallback. Compilation errors from the API are reported directly and never trigger a CLI retry.
+
+1. To use the Compiler API, install or upgrade TypeScript in your project. If you use `@typescript/native-preview`, replace it with the dependency below.
 
 ```bash
-pnpm add typescript@^7 -D
+pnpm add -D "typescript@^7.1.2"
 ```
 
-If tools in the project still need the TypeScript Compiler API, install TypeScript 7 side-by-side with the TypeScript 6 compatibility package using the [aliases recommended by the TypeScript team](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0):
+If other tools still need the legacy Compiler API, install TypeScript 7 alongside the TypeScript 6 compatibility package using the [aliases recommended by the TypeScript team](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0).
 
 ```json
 {
   "devDependencies": {
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
 ```
 
-> TypeScript 7 requires Node.js 16.20.0 or higher. Father recognizes both a direct `typescript@7` dependency and the official `@typescript/native` alias. It also continues to recognize `@typescript/native-preview` for projects that have not migrated yet.
-
-2. Enable native declaration generation in the Father config:
+2. Enable native declaration generation in your Father config.
 
 ```ts
 export default {
@@ -77,7 +79,7 @@ export default {
 };
 ```
 
-> **Note**: Father prefers `typescript@7`, then the `@typescript/native` alias, and finally falls back to `@typescript/native-preview`. To avoid installing native binaries for every user, Father only checks these dependencies when `compiler: 'tsgo'` is enabled.
+Father checks these dependencies only when `tsgo` is enabled. For the Compiler API, it looks for a compatible version of `typescript` in your project first, then checks the `@typescript/native` alias.
 
 ### **extraBabelPlugins**
 
