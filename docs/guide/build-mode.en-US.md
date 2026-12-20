@@ -49,7 +49,7 @@ In Bundless mode, father processes the source files as follows:
 
 Bundless builds allow selective imports and provide better debugging capabilities. For most projects, Bundless is the preferred choice, which is why it is widely adopted in the community.  
 
-For details on choosing between ESModule and CommonJS outputs, refer to the [ESModule vs CommonJS](./esm-cjs.md#how-to-choose) guide.  
+For details on choosing between ESModule and CommonJS outputs, refer to the [ESModule vs CommonJS](./esm-cjs.en-US.md#how-to-choose) guide.
 
 ---
 
@@ -96,4 +96,4 @@ In Bundle mode, father processes the source files by:
 
 Bundle mode produces self-contained outputs. Since father only uses Bundle mode for UMD builds, choosing UMD automatically means using the Bundle mode.  
 
-For guidance on when to choose UMD outputs, refer to the [UMD Build Guide](./umd.md#how-to-choose).  
+For guidance on when to choose UMD outputs, refer to the [UMD Build Guide](./umd.en-US.md#when-to-use-umd-output).

@@ -1,1 +1,1 @@
-The document has been moved to [./guide/index.md](./guide/index.md).
+The document has been moved to [./guide/index.en-US.md](./guide/index.en-US.md).

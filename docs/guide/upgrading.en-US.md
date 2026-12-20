@@ -11,7 +11,7 @@ Follow these steps to manually upgrade your component library build system from 
 1. **All Rollup-based build modes are no longer supported.**  
    - If your project's source code needs bundling, use UMD builds (based on Webpack).  
    - If bundling is not needed, use Bundless mode to output ESModule or CommonJS builds (based on Babel/esbuild).  
-   - See the [Build Modes](./build-mode.md) documentation for details.  
+   - See the [Build Modes](./build-mode.en-US.md) documentation for details.
 
 2. **CSS Modules are no longer built-in.**  
    - Using CSS Modules in component libraries is discouraged because it makes styles harder to override and adds extra compilation overhead for users.  
@@ -19,7 +19,7 @@ Follow these steps to manually upgrade your component library build system from 
 3. **Bundless mode no longer compiles non-JavaScript files.**  
    - Stylesheets should be compiled by the consuming project for better flexibility.  
    - If your component library requires custom themes, consider outputting a UMD build.  
-   - See [Building UMD Output - When to Choose](./umd.md#when-to-choose).  
+   - See [Building UMD Output - When to Choose](./umd.en-US.md#when-to-use-umd-output).
 
 4. **Built-in documentation support is removed.**  
    - If you previously used Docz, migrate to dumi following this [migration guide](https://github.com/umijs/father/issues/241).  
@@ -211,7 +211,7 @@ export default defineConfig({
  If using Rollup mode before (including UMD builds):
 1. Run `father build` with the new configuration.
 2. Validate output functionality by testing it in a real project.
-   - See [Debugging in a Project](./dev.md#debugging-in-a-project).
+   - See [Debugging in a Project](./dev.en-US.md#debugging-in-a-project).
 3. If everything works as expected, the upgrade is complete!
 
 ---

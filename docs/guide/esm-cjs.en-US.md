@@ -39,7 +39,7 @@ export default {
 };
 ```
 
-For more configuration options, refer to the [Configuration Guide](../config.md).
+For more configuration options, refer to the [Configuration Guide](../config.en-US.md).
 
 ## Native ESM in Node.js
 
@@ -89,4 +89,4 @@ External dependency paths are preserved by default. For legacy subpaths such as 
 
 Existing `esm: {}` / `cjs: {}` builds retain their behavior. Father already preserves ESM syntax, and its output can run directly in Node.js when source paths and package types meet Node.js requirements. The new options automate output extensions and references; your code and dependencies must still support Node.js.
 
-In the Father project, both ESModule and CommonJS outputs are built using the Bundless mode. For details on Bundless mode, see [Build Modes - Bundless](./build-mode.md#bundless).
+In the Father project, both ESModule and CommonJS outputs are built using the Bundless mode. For details on Bundless mode, see [Build Modes - Bundless](./build-mode.en-US.md#bundless).

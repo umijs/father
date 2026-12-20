@@ -24,4 +24,4 @@ $ cd test-project
 $ npm link /path/to/your-father-project .
 ```  
 
-Once development and testing are complete, you can proceed with [publishing](./release.md) the NPM package.  
+Once development and testing are complete, you can proceed with [publishing](./release.en-Us.md) the NPM package.
