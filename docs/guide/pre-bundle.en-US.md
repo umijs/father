@@ -35,4 +35,4 @@ export default {
 };
 ```
 
-For more configuration options, refer to the [Configuration Guide](../config.md).
+For more configuration options, refer to the [Configuration Guide](../config.en-US.md).

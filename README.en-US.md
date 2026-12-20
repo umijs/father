@@ -12,9 +12,9 @@ father is an NPM package development tool that helps developers efficiently and 
 - 🏗 **Micro Generators**: Adds commonly used engineering capabilities to projects, such as setting up Jest for testing.  
 - 📦 **Dependency Pre-Bundling**: Provides out-of-the-box dependency pre-bundling to improve the stability of Node.js frameworks/libraries and prevent issues caused by upstream dependency updates (experimental).  
 
-Visit the [Guide](./docs/guide/index.md) and [Configuration](./docs/config.md) sections for more details.  
+Visit the [Guide](./docs/guide/index.en-US.md) and [Configuration](./docs/config.en-US.md) sections for more details.
 
-If you're looking for documentation for older versions of father/father-build, switch to the [2.x branch](https://github.com/umijs/father/tree/2.x). It is recommended to check the [Upgrade Guide](./docs/guide/upgrading.md) to migrate to Father 4 for an improved development experience.  
+If you're looking for documentation for older versions of father/father-build, switch to the [2.x branch](https://github.com/umijs/father/tree/2.x). It is recommended to check the [Upgrade Guide](./docs/guide/upgrading.en-US.md) to migrate to Father 4 for an improved development experience.
 
 ## Contribution Guide  
 Refer to the [CONTRIBUTING](./CONTRIBUTING.md).

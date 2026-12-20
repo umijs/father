@@ -24,7 +24,7 @@ export default {
 };
 ```
 
-For additional options, refer to the [configuration documentation](../config.md).
+For additional options, refer to the [configuration documentation](../config.en-US.md).
 
 In Father, UMD output is built using the Bundle mode.  
-For more details, see: [Build Modes - Bundle](./build-mode.md#bundle).
+For more details, see: [Build Modes - Bundle](./build-mode.en-US.md#bundle).

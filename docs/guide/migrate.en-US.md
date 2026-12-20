@@ -9,14 +9,14 @@ Follow these steps to manually upgrade your component library from Father v2 or 
 1. **Rollup build mode is no longer supported.**  
    - If your source code needs bundling, output a UMD build (Webpack-based).  
    - If bundling is unnecessary, output ESModule (ESM) or CommonJS (CJS) using Bundless mode (Babel/esbuild-based).  
-   - See [Build Modes](./build-mode.md) for details.  
+   - See [Build Modes](./build-mode.en-US.md) for details.
 
 2. **CSS Modules are no longer supported.**  
    - Using CSS Modules in a component library makes styles difficult to override and adds compilation overhead to user projects.  
 
 3. **Bundless mode no longer compiles non-JavaScript files.**  
    - Let actual projects handle stylesheet compilation for better flexibility.  
-   - If your component library requires custom themes, consider outputting a UMD build instead. See [UMD Build - How to Choose](./umd.md#how-to-choose).  
+   - If your component library requires custom themes, consider outputting a UMD build instead. See [UMD Build - How to Choose](./umd.en-US.md#when-to-use-umd-output).
 
 4. **Built-in documentation solutions are removed.**  
    - If you used **Docz**, migrate to Dumi ([Migration Guide](https://github.com/umijs/father/issues/241)).  
@@ -192,7 +192,7 @@ export default defineConfig({
 
 1. Run `father build` with the new configuration and ensure successful compilation.  
 2. Validate artifacts using a test project:  
-   - Follow [Debugging in a Project](./dev.md#debugging-in-a-project).  
+   - Follow [Debugging in a Project](./dev.en-US.md#debugging-in-a-project).
    - If the functionality remains intact, the upgrade is complete.  
 
 Congratulations! 🎉  

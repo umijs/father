@@ -21,7 +21,7 @@ For more details, refer to the official NPM documentation: [npm version command]
 
 ## Build and Publish
 
-Father 4's CLI automatically includes the [Project Health Check](./doctor.md) and build command in the `prepublishOnly` script:
+Father 4's CLI automatically includes the [Project Health Check](./doctor.en-US.md) and build command in the `prepublishOnly` script:
 
 ```diff
   "scripts": {
