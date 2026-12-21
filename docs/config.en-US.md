@@ -2,6 +2,20 @@
 
 Father supports the following configuration options.
 
+## Environment Variables
+
+### FATHER_TSCONFIG_NAME
+
+- **Default**: `tsconfig.json`
+
+Set the name of the TypeScript configuration file that father looks for. The search starts in the current directory and continues up the directory tree until it finds a matching file.
+
+To use separate build settings while keeping `tsconfig.json` for your editor, create `tsconfig.build.json` in the project root and run the following command.
+
+```bash
+FATHER_TSCONFIG_NAME=tsconfig.build.json father build
+```
+
 ## General Configuration
 
 ### **alias**

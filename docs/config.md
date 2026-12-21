@@ -6,9 +6,11 @@ father 支持以下配置项。
 
 ### FATHER_TSCONFIG_NAME
 
-- 默认值：tsconfig.name
+- 默认值：`tsconfig.json`
 
-在许多项目中，供编辑器使用的 `tsconfig` 配置并不适合直接用来构建，因此可能需要提供一个 `tsconfig.build.json` 来定制构建的规则。
+指定 father 查找的 TypeScript 配置文件名。father 从当前目录开始逐级向上查找，使用找到的第一个同名文件。
+
+例如，在项目根目录创建 `tsconfig.build.json`，然后运行以下命令，即可为构建单独配置 TypeScript，同时保留编辑器使用的 `tsconfig.json`。
 
 ```bash
 FATHER_TSCONFIG_NAME=tsconfig.build.json father build
