@@ -13,14 +13,13 @@ import {
   IFatherPlatformTypes,
 } from '../types';
 import { getTsconfig } from './bundless/dts';
+import { getRuntimePath } from './bundless/output';
 import type { IBundlessConfig } from './config';
 
 export function addSourceMappingUrl(code: string, loc: string) {
-  return (
-    code +
-    '\n//# sourceMappingURL=' +
-    path.basename(loc.replace(/\.(jsx|tsx?)$/, '.js.map'))
-  );
+  return `${code}\n//# sourceMappingURL=${path.basename(
+    getRuntimePath(loc),
+  )}.map`;
 }
 
 export function getBaseTransformReactOpts(pkg: IApi['pkg'], cwd: string) {
