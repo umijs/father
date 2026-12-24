@@ -44,7 +44,7 @@ FATHER_TSCONFIG_NAME=tsconfig.build.json father build
 - 类型：`{ compiler?: 'tsc' | 'tsgo'; failOnError?: boolean }`
 - 默认值：`{ compiler: 'tsc', failOnError: false }`
 
-配置 TypeScript 类型声明生成方式。默认使用 father 内置的 TypeScript Compiler API；当配置为 `compiler: 'tsgo'` 时，会使用 TypeScript 7 原生编译器（或旧版 tsgo preview）生成 `.d.ts` 文件。
+配置 TypeScript 类型声明生成方式。默认的 `tsc` 使用 father 内置的 TypeScript。设置 `compiler: 'tsgo'` 可使用项目中安装的原生 TypeScript 编译器。
 
 #### 声明文件缺失时使构建失败
 
@@ -61,28 +61,30 @@ export default {
 
 #### 使用原生 TypeScript 编译器
 
-开启 `compiler: 'tsgo'` 会使用 [TypeScript 7 原生编译器](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) 生成类型声明文件，在保留类型检查的同时，可以显著加快类型生成速度。配置名 `tsgo` 会继续保留，以兼容已经启用该能力的项目。
+`tsgo` 优先通过 [TypeScript Compiler API](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/#typescript-71-api) 的 `typescript/async` 入口执行类型检查，在内存中生成 `.d.ts`，启用 `declarationMap` 时还会生成 `.d.ts.map`。
 
-1. 安装 TypeScript 7 作为开发依赖：
+使用 Compiler API 需要 TypeScript 7.1.2 或更高版本，以及支持 [`process.getBuiltinModule`](https://nodejs.org/api/process.html#processgetbuiltinmoduleid) 的 Node.js（20.x 从 20.16.0 起，22.x 从 22.3.0 起，或更新的 LTS 版本）。
+
+如果 TypeScript 或 Node.js 版本不满足要求，father 会继续使用项目中 TypeScript 7 或 `@typescript/native-preview` 的命令行编译器（CLI），并提示升级。后续版本将移除 CLI 回退。使用 Compiler API 时发生的编译错误会直接报告，不会触发回退。
+
+1. 如需使用 Compiler API，请在项目中安装或升级 TypeScript。如果之前使用 `@typescript/native-preview`，请将它替换为以下依赖。
 
 ```bash
-pnpm add typescript@^7 -D
+pnpm add -D "typescript@^7.1.2"
 ```
 
-如果项目中的工具仍依赖 TypeScript Compiler API，可以按照 [TypeScript 官方推荐的 alias 方案](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0)并行安装 TypeScript 7 和 TypeScript 6 兼容包：
+如果其他工具仍依赖旧版 Compiler API，可以按照 [TypeScript 官方推荐的别名方案](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0)并行安装 TypeScript 7 和 TypeScript 6 兼容包。
 
 ```json
 {
   "devDependencies": {
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
 ```
 
-> TypeScript 7 要求 Node.js 16.20.0 或更高版本。father 会识别直接安装的 `typescript@7` 和官方约定的 `@typescript/native` alias，也会继续识别 `@typescript/native-preview`，以兼容尚未迁移的项目。
-
-2. 在 father 配置中启用原生声明生成：
+2. 在 father 配置中启用原生声明生成。
 
 ```ts
 export default {
@@ -94,7 +96,7 @@ export default {
 };
 ```
 
-> 注：father 会依次识别项目中的 `typescript@7`、`@typescript/native` alias，并回退兼容 `@typescript/native-preview`。为避免所有用户默认安装原生二进制，father 只会在启用 `compiler: 'tsgo'` 时检查这些依赖。
+father 仅在启用 `tsgo` 时检查这些依赖。查找 Compiler API 时，father 优先使用项目中符合版本要求的 `typescript`，其次是 `@typescript/native` 别名。
 
 ### extraBabelPlugins
 

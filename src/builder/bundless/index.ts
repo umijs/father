@@ -184,7 +184,9 @@ async function runTransformFiles(
     const results = await Promise.all(bundlessPromises);
     lodash.forEach(results, (item) => {
       if (item) {
-        declarationFileMap.set(item[0], {
+        // Match TypeScript's slash-separated source names for both output
+        // directory lookups and failOnError checks. Keep output dirs native.
+        declarationFileMap.set(winPath(item[0]), {
           outputDir: item[1],
           compiler: item[2],
           failOnError: item[3],
@@ -213,7 +215,17 @@ async function runTransformFiles(
           {
             cwd: opts.cwd,
             compiler: compiler as IDeclarationResult[2],
-            outputDirs,
+            getOutputDir(sourceFile) {
+              const dir = outputDirs.get(sourceFile);
+              if (dir) return dir;
+              // An unchanged alias target can be relocated by an override.
+              const relative = winPath(path.relative(opts.cwd, sourceFile));
+              if (opts.configProvider.getConfigForFile(relative)) {
+                return path.dirname(
+                  getOutputFile(sourceFile, opts.cwd, opts.configProvider),
+                );
+              }
+            },
             failOnError: strictFiles.length > 0,
           },
         );
