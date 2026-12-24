@@ -589,6 +589,22 @@ test.each([undefined, 'module'])(
   },
 );
 
+test('build logs show the emitted paths for JavaScript and TypeScript', () => {
+  const cwd = fixture({
+    'package.json': pkg,
+    'src/nested/plain.js': 'export const value = 1;',
+    'src/typed.ts': 'export const value = 2;',
+    '.fatherrc.js': 'export default { esm: {} };',
+  });
+  const log = execFileSync(
+    process.execPath,
+    [path.resolve(__dirname, '../bin/father.js'), 'build'],
+    { cwd, env: { ...process.env, APP_ROOT: cwd }, encoding: 'utf8' },
+  );
+  expect(log).toContain(path.join('dist', 'esm', 'nested', 'plain.js'));
+  expect(log).toContain(path.join('dist', 'esm', 'typed.js'));
+});
+
 test('parallel build emits and references selected extensions', () => {
   const cwd = fixture({
     'package.json': pkg,
