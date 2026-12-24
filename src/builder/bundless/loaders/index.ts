@@ -31,7 +31,9 @@ export type IDeclarationResult = [
   failOnError?: boolean,
 ];
 
-function replacePathExt(filePath: string, ext: string) {
+function replacePathExt(filePath: string, ext?: string) {
+  if (!ext) return filePath;
+
   const parsed = path.parse(filePath);
 
   return path.join(parsed.dir, `${parsed.name}${ext}`);
@@ -41,12 +43,7 @@ function dealResult(result: any, args: ILoaderArgs) {
   let fileDistAbsPath = args.opts.itemDistAbsPath;
   if (result) {
     // update ext if loader specified
-    if (result.options.ext) {
-      fileDistAbsPath = replacePathExt(
-        args.opts.itemDistAbsPath,
-        result.options.ext,
-      );
-    }
+    fileDistAbsPath = replacePathExt(fileDistAbsPath, result.options.ext);
 
     if (result.options.map) {
       const map = result.options.map;
