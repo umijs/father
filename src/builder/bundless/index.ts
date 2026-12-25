@@ -340,47 +340,30 @@ async function bundless(
       .on('add', handleTransform)
       .on('change', handleTransform)
       .on('unlink', (rltFilePath) => {
-        const isTsFile = /\.tsx?$/.test(rltFilePath);
         const config = opts.configProvider.getConfigForFile(rltFilePath);
 
         // no config means it was ignored in current compile-time
         // such as esm file in cjs compile-time
         if (config) {
-          const fileDistAbsPath = path.join(
-            opts.cwd,
-            config.output!,
-            path.relative(config.input, rltFilePath),
-          );
-          // TODO: collect real emit files
           const emitted = getOutputFile(
             path.resolve(opts.cwd, rltFilePath),
             opts.cwd,
             opts.configProvider,
           );
-          const relatedFiles = config.autoExtension
-            ? [
-                emitted,
-                `${emitted}.map`,
-                ...(isTsFile && !/\.d\.ts$/.test(rltFilePath)
-                  ? [
-                      getDeclarationFile(
-                        replacePathExt(emitted, '.d.ts'),
-                        emitted,
-                      ),
-                      getDeclarationFile(
-                        replacePathExt(emitted, '.d.ts.map'),
-                        emitted,
-                      ),
-                    ]
-                  : []),
-              ]
-            : isTsFile
-            ? [
-                replacePathExt(fileDistAbsPath, '.js'),
-                replacePathExt(fileDistAbsPath, '.d.ts'),
-                replacePathExt(fileDistAbsPath, '.d.ts.map'),
-              ]
-            : [fileDistAbsPath];
+          // Standalone .d.ts files are copied unchanged.
+          const isScript = /((?<!\.d)\.ts|\.(jsx?|tsx))$/.test(rltFilePath);
+          const output = isScript ? getRuntimePath(emitted) : emitted;
+          const relatedFiles = [output];
+          if (config.autoExtension || (isScript && config.sourcemap)) {
+            relatedFiles.push(`${output}.map`);
+          }
+          if (isScript && /\.tsx?$/.test(rltFilePath)) {
+            const declaration = getDeclarationFile(
+              replacePathExt(output, '.d.ts'),
+              output,
+            );
+            relatedFiles.push(declaration, `${declaration}.map`);
+          }
           const relatedMainFile = relatedFiles.find((item) =>
             fs.existsSync(item),
           );

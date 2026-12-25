@@ -589,6 +589,46 @@ test.each([undefined, 'module'])(
   },
 );
 
+test('watch removes default JS outputs, source maps and copied declarations', async () => {
+  const cwd = fixture({
+    'package.json': pkg,
+    'src/plain.js': 'export const value = 1;',
+    'src/view.jsx': 'export const view = 2;',
+    'src/typed.ts': 'export const typed = 3;',
+    'src/plain.d.ts': 'export declare const value: number;',
+  });
+  const previousPolling = process.env.CHOKIDAR_USEPOLLING;
+  if (process.platform === 'win32') process.env.CHOKIDAR_USEPOLLING = 'true';
+  const watcher = await builder({
+    cwd,
+    pkg,
+    userConfig: { esm: { transformer: 'esbuild' }, sourcemap: true },
+    watch: true,
+  });
+  const exists = (file: string) =>
+    fs.existsSync(path.join(cwd, 'dist/esm', file));
+  const outputs = ['plain.js', 'view.js', 'typed.js'].flatMap((file) => [
+    file,
+    `${file}.map`,
+  ]);
+  try {
+    expect(outputs.every(exists)).toBe(true);
+    expect(exists('plain.d.ts')).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fs.unlinkSync(path.join(cwd, 'src/plain.d.ts'));
+    await waitFor(() => !exists('plain.d.ts'));
+    expect(exists('plain.js')).toBe(true);
+    for (const file of ['plain.js', 'view.jsx', 'typed.ts']) {
+      fs.unlinkSync(path.join(cwd, 'src', file));
+    }
+    await waitFor(() => !outputs.some(exists));
+  } finally {
+    await watcher.close();
+    if (previousPolling === undefined) delete process.env.CHOKIDAR_USEPOLLING;
+    else process.env.CHOKIDAR_USEPOLLING = previousPolling;
+  }
+});
+
 test('build logs show the emitted paths for JavaScript and TypeScript', () => {
   const cwd = fixture({
     'package.json': pkg,
