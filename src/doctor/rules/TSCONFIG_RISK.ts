@@ -12,12 +12,15 @@ export default (api: IApi) => {
         tsconfigPath?.includes(winPath(api.cwd)) && getTsconfig(api.cwd);
 
       if (tsconfig && tsconfig.options.declaration) {
-        const inputs = bundlessConfigs.map((c) => c.input);
-        const files = tsconfig.fileNames.map((f) =>
-          winPath(path.relative(api.cwd, f)),
+        // Include the separator so a sibling like src-extra cannot match src.
+        const inputs = bundlessConfigs.map(({ input }) =>
+          winPath(path.join(api.cwd, input, path.sep)),
+        );
+        const hasSource = tsconfig.fileNames.some((file) =>
+          inputs.some((input) => winPath(file).startsWith(input)),
         );
 
-        if (files.every((f) => inputs.every((i) => !f.startsWith(i)))) {
+        if (!hasSource) {
           return {
             type: 'error',
             problem:

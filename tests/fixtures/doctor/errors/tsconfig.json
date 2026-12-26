@@ -2,5 +2,5 @@
   "compilerOptions": {
     "declaration": true
   },
-  "include": [".fatherrc.ts"]
+  "include": [".fatherrc.ts", "src-extra"]
 }
