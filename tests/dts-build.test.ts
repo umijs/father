@@ -21,10 +21,10 @@ function configure(compilerOptions: Record<string, boolean>) {
   );
 }
 
-function build(cache = false) {
+function run(command: 'build' | 'doctor', cache = false) {
   const result = spawnSync(
     process.execPath,
-    [path.resolve(__dirname, '../bin/father.js'), 'build'],
+    [path.resolve(__dirname, '../bin/father.js'), command],
     {
       cwd,
       encoding: 'utf8',
@@ -40,6 +40,10 @@ function build(cache = false) {
   );
   if (result.error) throw result.error;
   return { status: result.status, log: result.stdout + result.stderr };
+}
+
+function build(cache = false) {
+  return run('build', cache);
 }
 
 function hasDeclaration() {
@@ -58,6 +62,82 @@ beforeEach(() => {
 
 afterEach(() => {
   fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test('doctor and build agree on a dot-prefixed input directory', () => {
+  write('.fatherrc.js', "export default { cjs: { input: './src' } };");
+  write('src-extra/index.ts', 'export const other = 2;');
+  const configureInput = (dir: string) =>
+    write(
+      'tsconfig.json',
+      JSON.stringify({
+        compilerOptions: { declaration: true, skipLibCheck: true, types: [] },
+        include: [dir],
+      }),
+    );
+  const declaration = path.join(cwd, 'dist/cjs/index.d.ts');
+
+  configureInput('src-extra');
+  expect(run('doctor')).toMatchObject({
+    status: 1,
+    log: expect.stringContaining('No source file included in tsconfig.json'),
+  });
+  expect(build().status).toBe(0);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/index.js'))).toBe(true);
+  expect(fs.existsSync(declaration)).toBe(false);
+
+  configureInput('src');
+  expect(run('doctor').status).toBe(0);
+  expect(build().status).toBe(0);
+  expect(fs.readFileSync(declaration, 'utf8')).toContain('declare const value');
+});
+
+test('dot-prefixed overrides and ignores still match build inputs', () => {
+  configure({ declaration: true });
+  write(
+    '.fatherrc.js',
+    `export default {
+      esm: {
+        input: './src/',
+        overrides: { './src/feature': { output: 'dist/custom' } },
+        ignores: ['./src/private/**'],
+      },
+    };`,
+  );
+  write('src/feature/index.ts', 'export const feature = 1;');
+  write('src/private/index.ts', 'export const secret = 2;');
+
+  expect(build().status).toBe(0);
+  expect(hasDeclaration()).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/custom/index.d.ts'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/feature'))).toBe(false);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/private'))).toBe(false);
+});
+
+test('a literal ! in a directory name is distinct from ignore negation', () => {
+  write(
+    '.fatherrc.js',
+    `export default {
+      cjs: {
+        input: './!private',
+        overrides: { './!private/feature': { output: 'dist/custom' } },
+        ignores: ['./!private/drop/**'],
+      },
+      esm: { ignores: ['./!private/**', '!./src/index.ts'] },
+    };`,
+  );
+  write('!private/index.ts', 'export const keep = 1;');
+  write('!private/feature/index.ts', 'export const feature = 2;');
+  write('!private/drop/index.ts', 'export const drop = 3;');
+  write('src/other.ts', 'export const other = 4;');
+
+  expect(build().status).toBe(0);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/custom/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/feature'))).toBe(false);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/drop'))).toBe(false);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/other.js'))).toBe(false);
 });
 
 test.each(['{}', '{ failOnError: false }'])(

@@ -99,6 +99,17 @@ export function convertAliasByTsconfigPaths(cwd: string) {
   return { bundle, bundless };
 }
 
+// Globs with a leading ./ are filtered by the default hidden-directory ignore.
+// Use the same directory spelling for discovery, overrides and file matching.
+function normalizeInput(input: string) {
+  return winPath(path.join(input, '.'));
+}
+
+function ignoreInput(input: string) {
+  // A directory name must not become a negation or a comment.
+  return /^[!#]/.test(input) ? `./${input}/**` : `${input}/**`;
+}
+
 function inheritDtsFailOnError(
   parent: IFatherDtsConfig | undefined,
   child: IFatherDtsConfig | undefined,
@@ -226,7 +237,17 @@ export function normalizeUserConfig(
     ...(esm ? { esm } : {}),
     ...(cjs ? { cjs } : {}),
   }).forEach(([formatName, formatConfig]) => {
-    const { overrides = {}, ...esmBaseConfig } = formatConfig;
+    const {
+      input = 'src',
+      overrides: rawOverrides = {},
+      ...esmBaseConfig
+    } = formatConfig;
+    const overrides = Object.fromEntries(
+      Object.entries(rawOverrides).map(([dir, config]) => [
+        normalizeInput(dir),
+        config,
+      ]),
+    );
     const defaultPlatform =
       formatName === 'esm'
         ? IFatherPlatformTypes.BROWSER
@@ -243,8 +264,7 @@ export function normalizeUserConfig(
 
     // generate config for input
     const rootConfig = {
-      // default to transform src
-      input: 'src',
+      input: normalizeInput(input),
 
       // default to output to dist
       output: `dist/${formatName}`,
@@ -259,7 +279,7 @@ export function normalizeUserConfig(
 
       // transform overrides inputs to ignores
       ignores: Object.keys(overrides)
-        .map((i) => `${i}/**`)
+        .map(ignoreInput)
         .concat(bundlessConfig.ignores || []),
     };
     configs.push(rootConfig);
@@ -301,7 +321,7 @@ export function normalizeUserConfig(
         // for support to transform src/a and src/a/child with different configs
         ignores: Object.keys(overrides)
           .filter((i) => i.startsWith(oInput) && i !== oInput)
-          .map((i) => `${i}/**`)
+          .map(ignoreInput)
           .concat(bundlessConfig.ignores || []),
       });
     });
@@ -310,20 +330,34 @@ export function normalizeUserConfig(
   return configs;
 }
 
+function createIgnoreMatcher(pattern: string) {
+  const matcher = new Minimatch(pattern, { dot: true });
+  // Minimatch has already parsed negation. Match the file with the same
+  // prefix so ./!private stays literal and !./src still negates.
+  const prefix = matcher.pattern.match(/^(?:\.\/)+/)?.[0] || '';
+  return {
+    negate: matcher.negate,
+    match: (filePath: string) => matcher.match(prefix + filePath),
+  };
+}
+
 class Minimatcher {
   matcher?: InstanceType<typeof Minimatch>;
 
-  ignoreMatchers: InstanceType<typeof Minimatch>[] = [];
+  ignoreMatchers: ReturnType<typeof createIgnoreMatcher>[] = [];
 
   constructor(pattern: string, ignores: string[] = []) {
-    this.matcher = new Minimatch(`${pattern}/**`);
+    this.matcher = new Minimatch(`${pattern}/**`, {
+      nonegate: true,
+      nocomment: true,
+    });
     ignores.forEach((i) => {
-      this.ignoreMatchers.push(new Minimatch(i, { dot: true }));
+      this.ignoreMatchers.push(createIgnoreMatcher(i));
 
       // see also: https://github.com/isaacs/node-glob/blob/main/common.js#L37
       if (i.slice(-3) === '/**') {
         this.ignoreMatchers.push(
-          new Minimatch(i.replace(/(\/\*\*)+$/, ''), { dot: true }),
+          createIgnoreMatcher(i.replace(/(\/\*\*)+$/, '')),
         );
       }
     });
