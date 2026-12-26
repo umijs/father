@@ -99,6 +99,12 @@ export function convertAliasByTsconfigPaths(cwd: string) {
   return { bundle, bundless };
 }
 
+// Globs with a leading ./ are filtered by the default hidden-directory ignore.
+// Use the same directory spelling for discovery, overrides and file matching.
+function normalizeInput(input: string) {
+  return winPath(path.join(input, '.'));
+}
+
 function inheritDtsFailOnError(
   parent: IFatherDtsConfig | undefined,
   child: IFatherDtsConfig | undefined,
@@ -226,7 +232,22 @@ export function normalizeUserConfig(
     ...(esm ? { esm } : {}),
     ...(cjs ? { cjs } : {}),
   }).forEach(([formatName, formatConfig]) => {
-    const { overrides = {}, ...esmBaseConfig } = formatConfig;
+    const {
+      input = 'src',
+      overrides: rawOverrides = {},
+      ignores = [],
+      ...esmBaseConfig
+    } = formatConfig;
+    const overrides = Object.fromEntries(
+      Object.entries(rawOverrides).map(([dir, config]) => [
+        normalizeInput(dir),
+        config,
+      ]),
+    );
+    // Only strip leading ./ segments from globs, preserving negation.
+    const ignorePatterns = ignores.map((pattern) =>
+      pattern.replace(/^(!?)(?:\.\/)+/, '$1'),
+    );
     const defaultPlatform =
       formatName === 'esm'
         ? IFatherPlatformTypes.BROWSER
@@ -243,8 +264,7 @@ export function normalizeUserConfig(
 
     // generate config for input
     const rootConfig = {
-      // default to transform src
-      input: 'src',
+      input: normalizeInput(input),
 
       // default to output to dist
       output: `dist/${formatName}`,
@@ -260,7 +280,7 @@ export function normalizeUserConfig(
       // transform overrides inputs to ignores
       ignores: Object.keys(overrides)
         .map((i) => `${i}/**`)
-        .concat(bundlessConfig.ignores || []),
+        .concat(ignorePatterns),
     };
     configs.push(rootConfig);
 
@@ -302,7 +322,7 @@ export function normalizeUserConfig(
         ignores: Object.keys(overrides)
           .filter((i) => i.startsWith(oInput) && i !== oInput)
           .map((i) => `${i}/**`)
-          .concat(bundlessConfig.ignores || []),
+          .concat(ignorePatterns),
       });
     });
   });
