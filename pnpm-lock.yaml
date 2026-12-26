@@ -30,8 +30,8 @@ importers:
         specifier: ^4.7.18
         version: 4.7.18
       '@utoo/pack':
-        specifier: 1.6.12
-        version: 1.6.12(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7)
+        specifier: 1.6.25
+        version: 1.6.25(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7)
       '@vercel/ncc':
         specifier: 0.33.3
         version: 0.33.3
@@ -2984,24 +2984,23 @@ packages:
     dev: false
     optional: true
 
-  /@hono/node-server@1.19.11(hono@4.12.8):
-    resolution: {integrity: sha512-dr8/3zEaB+p0D2n/IUrlPF1HZm586qgJNXK1a9fhg/PzdtkK7Ksd5l312tJX2yBuALqDYBlG20QEbayqPyxn+g==}
-    engines: {node: '>=18.14.1'}
+  /@hono/node-server@2.2.0(hono@4.12.8):
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
-      hono: ^4
+      hono: ^4 || ^5.0.0-0
     dependencies:
       hono: 4.12.8
     dev: false
 
-  /@hono/node-ws@1.3.0(@hono/node-server@1.19.11)(hono@4.12.8):
-    resolution: {integrity: sha512-ju25YbbvLuXdqBCmLZLqnNYu1nbHIQjoyUqA8ApZOeL1k4skuiTcw5SW77/5SUYo2Xi2NVBJoVlfQurnKEp03Q==}
+  /@hono/node-ws@1.3.2(@hono/node-server@2.2.0)(hono@4.12.8):
+    resolution: {integrity: sha512-+AmbA68lcspwOTzqTTZlehv0uT5Uc0CPKzTjEOa57LFDz2uyj77Tof1DKu1Eiri2WO1ig4WA1vayExdYDtu5Lg==}
     engines: {node: '>=18.14.1'}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
     peerDependencies:
-      '@hono/node-server': ^1.19.2
+      '@hono/node-server': ^2.1.6
       hono: ^4.6.0
     dependencies:
-      '@hono/node-server': 1.19.11(hono@4.12.8)
+      '@hono/node-server': 2.2.0(hono@4.12.8)
       hono: 4.12.8
       ws: 8.18.2
     transitivePeerDependencies:
@@ -4294,8 +4293,8 @@ packages:
       pino: 7.11.0
     dev: false
 
-  /@utoo/pack-darwin-arm64@1.6.12:
-    resolution: {integrity: sha512-M+tgrOX/G141ql6QZz6R1hAT9y8giovNWIJDF73qHrKvoTbqiilXM6RNcea14Xt2G7IY7sZ1oeAzAIkq3tvlQw==}
+  /@utoo/pack-darwin-arm64@1.6.25:
+    resolution: {integrity: sha512-EUxwHHIABtmLLukMbuJVRiIwJZlMjtBlj22kHtdAVcf4eYJgFYEUCHImaNuEIc6qQtf7kK2LPKiJxTHFsf2ByQ==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [darwin]
@@ -4303,8 +4302,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-darwin-x64@1.6.12:
-    resolution: {integrity: sha512-D53XQ8ZPwDphvZkW4qqvM2zAnjIALK7oVXcCmkW8sRDwVkCWWeMCAKP+g/ISr/A3ZV9HA81ci1YbiM1Hi85KFw==}
+  /@utoo/pack-darwin-x64@1.6.25:
+    resolution: {integrity: sha512-weuR5UeAXFdmQR6Tbn3fZbtJQI13jHi8Fej5EJLzwnpuhsEMOHC4J6jCVSL0hLPlFaZaWUPriL1XT0mCmPtRoQ==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [darwin]
@@ -4312,8 +4311,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-arm64-gnu@1.6.12:
-    resolution: {integrity: sha512-Z1MYgWK7PQ9j1Uq8Ig/tY3VIW0oQ5B8+IkSwobwJmTPDNyREUl58BFbq9ZsiYqdMy7CQMcVxt4IAth9V0s+AuQ==}
+  /@utoo/pack-linux-arm64-gnu@1.6.25:
+    resolution: {integrity: sha512-yPldj5ZdeoiS+Ee8xQ1hlpIfumDGTo1KN8B/o8wLpBaQvGYbHrK25Fku/xBS5yYFxLreiMLT8PvYALxM34okEg==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -4321,8 +4320,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-arm64-musl@1.6.12:
-    resolution: {integrity: sha512-3g9cYt+poUGaIOL/5IwavadpN2hTd/hl7PpLfov7fhIFVvV9613RoPFyU78G2+WFeGjt6oDRDeGN1UbGiufEWw==}
+  /@utoo/pack-linux-arm64-musl@1.6.25:
+    resolution: {integrity: sha512-zRx3J5GVzpON3tRKrY7w7+0gUzjIjWx8gGq1Gd21ALcH81x46hfBpF+N+6txppw8oY4Owm4xw+oy+gSgZAJWKQ==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -4330,8 +4329,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-x64-gnu@1.6.12:
-    resolution: {integrity: sha512-G3YVez2RrtyUHHo/CdmNSnWR8V5XYsNTef14v7G+H78nqNcaS+QuWs7I5WlgNJ4AwJN3VjTw3mka2mXxuPXr5g==}
+  /@utoo/pack-linux-x64-gnu@1.6.25:
+    resolution: {integrity: sha512-9IHQq6+tTaMLgj6mXQ0kLl6hEvs4os5DdA6GFMlZDOK03eW1gyWfqWuOetafJkUBcPETsV4peGRR893mavq9Kw==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -4339,8 +4338,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-linux-x64-musl@1.6.12:
-    resolution: {integrity: sha512-qZrL0cKbqqhevdvE1Zj3EFJp9nyZAt8lXjy86D+onAp/Ln20CdDH8lFLr8crq/1L02+JFR1VCyF//5c3MwMLTw==}
+  /@utoo/pack-linux-x64-musl@1.6.25:
+    resolution: {integrity: sha512-y34BYEbJrCG9UFgkQ066bd6yObi/ysyLGz/vIhykceJ50kUqv5pFmz1/klZL2Rc6DTwcv9s+oM00n0JETK+95A==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -4348,16 +4347,16 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack-shared@1.6.12:
-    resolution: {integrity: sha512-XA/A0r34/vcVBi900CavOA5p8IopuFwKXfo2KxsoNTsnO/ZiFMgDwP8HAkaedm9odG4unsC4+VxNpG1vcKsmLA==}
+  /@utoo/pack-shared@1.6.25:
+    resolution: {integrity: sha512-KzUfOZKm+Z4vt29n6aYtJKddUrAVGYo534AmzOTL+ytz8laF/1XIE8MxTs+zNSDNMsF/Dc/NtnX41shC0TFidQ==}
     engines: {node: '>= 20'}
     dependencies:
       '@babel/code-frame': 7.22.5
       picocolors: 1.1.1
     dev: false
 
-  /@utoo/pack-win32-x64-msvc@1.6.12:
-    resolution: {integrity: sha512-A6oWoggmL8EMP8ovd2QDu3mLloxjZoKs1+/x1oPBAUEbF6IM7TekCtpoORSXrtMoKyGKYW5SD0S9FvDpMjitww==}
+  /@utoo/pack-win32-x64-msvc@1.6.25:
+    resolution: {integrity: sha512-1uNOuy5M6/lK2H6mn2Sq6wkvgpGYdjUj9mf2pXjtAaI6NKJIKr8PuYftu2F/lxzFnvcb3eAjxfJWhKbOc1hHaw==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [win32]
@@ -4365,8 +4364,8 @@ packages:
     dev: false
     optional: true
 
-  /@utoo/pack@1.6.12(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7):
-    resolution: {integrity: sha512-rFG3ddv8eJe/M5mFq03Vhi3OysVYupdCv2lNhPXpQ0D7jkVXCKrWwA4eoN8WNmQUtEV3Rsoxr+4yBU7S1Hi4nw==}
+  /@utoo/pack@1.6.25(less-loader@12.3.0)(less@4.3.0)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.3.3)(sass@1.54.0)(styled-jsx@5.1.7):
+    resolution: {integrity: sha512-ZsCW110TwVLB1cOK7wlpVhqy5Ly9IqziwDpyouyMGXZhICJouzwwLj10SGYtInU01QtQ6oRd4Lo2XREn5lHpSg==}
     engines: {node: '>= 20'}
     peerDependencies:
       less: ^4.0.0
@@ -4376,16 +4375,13 @@ packages:
       sass: 1.54.0
       sass-loader: ^13.2.0
       styled-jsx: ^5.1.6
-    peerDependenciesMeta:
-      postcss:
-        optional: true
     dependencies:
       '@babel/code-frame': 7.22.5
-      '@hono/node-server': 1.19.11(hono@4.12.8)
-      '@hono/node-ws': 1.3.0(@hono/node-server@1.19.11)(hono@4.12.8)
+      '@hono/node-server': 2.2.0(hono@4.12.8)
+      '@hono/node-ws': 1.3.2(@hono/node-server@2.2.0)(hono@4.12.8)
       '@jridgewell/trace-mapping': 0.3.31
       '@swc/helpers': 0.5.23
-      '@utoo/pack-shared': 1.6.12
+      '@utoo/pack-shared': 1.6.25
       browserslist: 4.28.9
       domparser-rs: 0.0.7
       find-up: 4.1.0
@@ -4403,13 +4399,13 @@ packages:
       styled-jsx: 5.1.7(@babel/core@7.29.0)(react@16.14.0)
       ws: 8.18.2
     optionalDependencies:
-      '@utoo/pack-darwin-arm64': 1.6.12
-      '@utoo/pack-darwin-x64': 1.6.12
-      '@utoo/pack-linux-arm64-gnu': 1.6.12
-      '@utoo/pack-linux-arm64-musl': 1.6.12
-      '@utoo/pack-linux-x64-gnu': 1.6.12
-      '@utoo/pack-linux-x64-musl': 1.6.12
-      '@utoo/pack-win32-x64-msvc': 1.6.12
+      '@utoo/pack-darwin-arm64': 1.6.25
+      '@utoo/pack-darwin-x64': 1.6.25
+      '@utoo/pack-linux-arm64-gnu': 1.6.25
+      '@utoo/pack-linux-arm64-musl': 1.6.25
+      '@utoo/pack-linux-x64-gnu': 1.6.25
+      '@utoo/pack-linux-x64-musl': 1.6.25
+      '@utoo/pack-win32-x64-msvc': 1.6.25
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
