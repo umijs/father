@@ -105,6 +105,11 @@ function normalizeInput(input: string) {
   return winPath(path.join(input, '.'));
 }
 
+function ignoreInput(input: string) {
+  // A directory name must not become a negation or a comment.
+  return /^[!#]/.test(input) ? `./${input}/**` : `${input}/**`;
+}
+
 function inheritDtsFailOnError(
   parent: IFatherDtsConfig | undefined,
   child: IFatherDtsConfig | undefined,
@@ -235,7 +240,6 @@ export function normalizeUserConfig(
     const {
       input = 'src',
       overrides: rawOverrides = {},
-      ignores = [],
       ...esmBaseConfig
     } = formatConfig;
     const overrides = Object.fromEntries(
@@ -243,10 +247,6 @@ export function normalizeUserConfig(
         normalizeInput(dir),
         config,
       ]),
-    );
-    // Only strip leading ./ segments from globs, preserving negation.
-    const ignorePatterns = ignores.map((pattern) =>
-      pattern.replace(/^(!?)(?:\.\/)+/, '$1'),
     );
     const defaultPlatform =
       formatName === 'esm'
@@ -279,8 +279,8 @@ export function normalizeUserConfig(
 
       // transform overrides inputs to ignores
       ignores: Object.keys(overrides)
-        .map((i) => `${i}/**`)
-        .concat(ignorePatterns),
+        .map(ignoreInput)
+        .concat(bundlessConfig.ignores || []),
     };
     configs.push(rootConfig);
 
@@ -321,8 +321,8 @@ export function normalizeUserConfig(
         // for support to transform src/a and src/a/child with different configs
         ignores: Object.keys(overrides)
           .filter((i) => i.startsWith(oInput) && i !== oInput)
-          .map((i) => `${i}/**`)
-          .concat(ignorePatterns),
+          .map(ignoreInput)
+          .concat(bundlessConfig.ignores || []),
       });
     });
   });
@@ -330,20 +330,34 @@ export function normalizeUserConfig(
   return configs;
 }
 
+function createIgnoreMatcher(pattern: string) {
+  const matcher = new Minimatch(pattern, { dot: true });
+  // Minimatch has already parsed negation. Match the file with the same
+  // prefix so ./!private stays literal and !./src still negates.
+  const prefix = matcher.pattern.match(/^(?:\.\/)+/)?.[0] || '';
+  return {
+    negate: matcher.negate,
+    match: (filePath: string) => matcher.match(prefix + filePath),
+  };
+}
+
 class Minimatcher {
   matcher?: InstanceType<typeof Minimatch>;
 
-  ignoreMatchers: InstanceType<typeof Minimatch>[] = [];
+  ignoreMatchers: ReturnType<typeof createIgnoreMatcher>[] = [];
 
   constructor(pattern: string, ignores: string[] = []) {
-    this.matcher = new Minimatch(`${pattern}/**`);
+    this.matcher = new Minimatch(`${pattern}/**`, {
+      nonegate: true,
+      nocomment: true,
+    });
     ignores.forEach((i) => {
-      this.ignoreMatchers.push(new Minimatch(i, { dot: true }));
+      this.ignoreMatchers.push(createIgnoreMatcher(i));
 
       // see also: https://github.com/isaacs/node-glob/blob/main/common.js#L37
       if (i.slice(-3) === '/**') {
         this.ignoreMatchers.push(
-          new Minimatch(i.replace(/(\/\*\*)+$/, ''), { dot: true }),
+          createIgnoreMatcher(i.replace(/(\/\*\*)+$/, '')),
         );
       }
     });

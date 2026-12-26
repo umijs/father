@@ -114,6 +114,32 @@ test('dot-prefixed overrides and ignores still match build inputs', () => {
   expect(fs.existsSync(path.join(cwd, 'dist/esm/private'))).toBe(false);
 });
 
+test('a literal ! in a directory name is distinct from ignore negation', () => {
+  write(
+    '.fatherrc.js',
+    `export default {
+      cjs: {
+        input: './!private',
+        overrides: { './!private/feature': { output: 'dist/custom' } },
+        ignores: ['./!private/drop/**'],
+      },
+      esm: { ignores: ['./!private/**', '!./src/index.ts'] },
+    };`,
+  );
+  write('!private/index.ts', 'export const keep = 1;');
+  write('!private/feature/index.ts', 'export const feature = 2;');
+  write('!private/drop/index.ts', 'export const drop = 3;');
+  write('src/other.ts', 'export const other = 4;');
+
+  expect(build().status).toBe(0);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/custom/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/feature'))).toBe(false);
+  expect(fs.existsSync(path.join(cwd, 'dist/cjs/drop'))).toBe(false);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/index.js'))).toBe(true);
+  expect(fs.existsSync(path.join(cwd, 'dist/esm/other.js'))).toBe(false);
+});
+
 test.each(['{}', '{ failOnError: false }'])(
   'declaration emit blocked by a diagnostic outside the build can still succeed with dts: %s',
   (dts) => {
