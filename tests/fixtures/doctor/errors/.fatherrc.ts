@@ -6,6 +6,7 @@ export default {
     },
   },
   cjs: {
+    output: 'dist-extra',
     alias: {
       alias: 'alias',
       '@org/alias': '@org/alias',

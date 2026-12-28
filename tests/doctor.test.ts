@@ -83,7 +83,7 @@ test('doctor: error checkups', async () => {
 
   // PACK_FILES_MISSING
   expect(console.log).toHaveBeenCalledWith(
-    expect.stringContaining('will not be published'),
+    expect.stringMatching(/dist-extra.*will not be published/),
   );
 
   // CASE_SENSITIVE_PATHS
