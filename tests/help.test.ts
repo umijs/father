@@ -26,6 +26,16 @@ test('help: build sub command', async () => {
   );
 });
 
+test('help: dev startup options', async () => {
+  logSpy.mockClear();
+  await cli.run({
+    args: { _: ['help', 'dev'], $0: 'node' },
+  });
+
+  expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('--no-clean'));
+  expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('--incremental'));
+});
+
 test('help: invalid sub command', async () => {
   await cli.run({
     args: { _: ['help', 'invalid'], $0: 'node' },

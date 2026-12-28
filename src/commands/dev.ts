@@ -8,7 +8,8 @@ export default (api: IApi) => {
     name: DEV_COMMAND,
     description: 'start incremental build in watch mode',
     options: `
---no-clean  do not clean all output directories before dev
+--no-clean     keep existing output files before the initial build
+--incremental  skip cleanup and the initial build, then watch ESM and CJS inputs only
 `,
     async fn({ args }) {
       const buildWatcher = await builder({
