@@ -5,15 +5,17 @@ import type { IApi } from '../../types';
 
 // Match whole directory names so "dist" covers "dist/cjs" but not "dist-extra".
 function directoryPrefix(dir: string) {
-  const name = winPath(dir).replace(/^(?:\.\/|\/)+/, '');
-  return name && !name.endsWith('/') ? `${name}/` : name;
+  return dir && !dir.endsWith('/') ? `${dir}/` : dir;
 }
 
 export default (api: IApi) => {
   api.addRegularCheckup(
     ({ bundleConfigs, bundlessConfigs, preBundleConfig }) => {
       if (api.pkg.files) {
-        const files: string[] = api.pkg.files.map(directoryPrefix);
+        // npm accepts one leading ./ or / and preserves backslashes in files rules.
+        const files: string[] = api.pkg.files.map((file: string) =>
+          directoryPrefix(file.replace(/^\.?\//, '')),
+        );
         const entities: string[] = [];
         const errors: IDoctorReport = [];
 
@@ -35,7 +37,9 @@ export default (api: IApi) => {
         // TODO: outside import entities (eg: template)
 
         entities.forEach((output) => {
-          const dir = directoryPrefix(output);
+          const dir = directoryPrefix(
+            winPath(output).replace(/^(?:\.\/|\/)+/, ''),
+          );
           if (files.every((f) => !dir.startsWith(f))) {
             errors.push({
               type: 'error',

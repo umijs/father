@@ -1,6 +1,8 @@
 {
   "sideEffects": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "dependencies": {
     "esm": "0.0.0"
   }

@@ -1,4 +1,6 @@
+import fs from 'fs';
 import { mockProcessExit } from 'jest-mock-process';
+import os from 'os';
 import path from 'path';
 import * as cli from '../src/cli/cli';
 
@@ -119,3 +121,28 @@ test('doctor: health', async () => {
     expect.stringContaining('looks fine'),
   );
 });
+
+test.each(['dist\\doctor', '././dist'])(
+  'doctor: reports an unpublished output for files entry %s',
+  async (entry) => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'father-doctor-'));
+    try {
+      fs.writeFileSync(
+        path.join(cwd, 'package.json'),
+        JSON.stringify({ name: 'doctor-fixture', files: [entry] }),
+      );
+      fs.writeFileSync(
+        path.join(cwd, '.fatherrc.js'),
+        "export default { cjs: { output: 'dist/doctor' } };",
+      );
+      process.env.APP_ROOT = cwd;
+      logSpy.mockClear();
+      await cli.run({ args: { _: ['doctor'], $0: 'node' } });
+      expect(logSpy).toHaveBeenCalledWith(
+        expect.stringMatching(/dist\/doctor.*will not be published/),
+      );
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+);
