@@ -11,6 +11,11 @@ export default (files: Record<string, string>) => {
   expect('esm/index.js.map' in files).toBe(true);
   expect(files['esm/index.js']).toContain('//# sourceMappingURL=index.js.map');
 
+  expect(files['esm/utils/plain.js']).toContain(
+    '//# sourceMappingURL=plain.js.map',
+  );
+  expect(files['esm/utils/plain.js.map']).toBeDefined();
+
   const map1 = JSON.parse(
     readFileSync(join(__dirname, 'dist/esm/index.js.map'), 'utf-8'),
   );
