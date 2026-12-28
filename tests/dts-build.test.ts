@@ -251,3 +251,29 @@ test('failOnError allows builds with declaration generation disabled', () => {
   expect(fs.existsSync(path.join(cwd, 'dist/esm/index.js'))).toBe(true);
   expect(hasDeclaration()).toBe(false);
 });
+
+test('writes and updates default build info for explicit incremental builds', () => {
+  write(
+    'tsconfig.json',
+    JSON.stringify({
+      compilerOptions: {
+        declaration: true,
+        incremental: true,
+        outDir: 'dist/incremental',
+        skipLibCheck: true,
+        types: [],
+      },
+      include: ['src'],
+    }),
+  );
+  const buildInfo = path.join(cwd, 'dist/incremental/tsconfig.tsbuildinfo');
+
+  expect(build(true)).toMatchObject({ status: 0 });
+  expect(hasDeclaration()).toBe(true);
+  expect(fs.existsSync(buildInfo)).toBe(true);
+  const previous = fs.readFileSync(buildInfo, 'utf8');
+
+  write('src/index.ts', 'export const changed = 2;');
+  expect(build(true)).toMatchObject({ status: 0 });
+  expect(fs.readFileSync(buildInfo, 'utf8')).not.toBe(previous);
+});

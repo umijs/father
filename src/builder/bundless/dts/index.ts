@@ -591,6 +591,14 @@ export default async function getDeclarations(
       if (fileName === tsconfig.options.tsBuildInfoFile) {
         // save incremental cache
         fsExtra.writeFileSync(tsconfig.options.tsBuildInfoFile, content);
+      } else if (
+        enableCache &&
+        tsconfig.options.incremental === true &&
+        tsconfig.options.tsBuildInfoFile === undefined &&
+        fileName.endsWith('.tsbuildinfo')
+      ) {
+        fsExtra.ensureDirSync(path.dirname(fileName));
+        fsExtra.writeFileSync(fileName, content);
       } else if (sourceFile) {
         // write d.ts & d.ts.map and save cache
         const ret = {
