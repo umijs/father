@@ -1,0 +1,36 @@
+tests/dts-build.test.ts
+  s_bd73e34bcee004::t_d4fa30db7f857c 1,280-310,317
+  s_bd73e34bcee004::t_d1323870ab955a 311-316,318-327
+src/builder/bundless/dts/index.ts
+  s_bd73e34bcee004::t_62062cbd19ecac 576-585,606,676-677,680,688-716,727-728
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "4abad1d965403eacc93c9d5e837930495c787320",
+  "prompts": {},
+  "sessions": {
+    "s_bd73e34bcee004": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bfe2-cd31-7ef2-ba6d-4e056cc171eb",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1d61b7227aec28": 2,
+    "t_2bebc6bd57122b": 2,
+    "t_3ea2b2575a96cb": 2,
+    "t_62062cbd19ecac": 2,
+    "t_999374b806047c": 2,
+    "t_9a2f95c69e9a74": 2,
+    "t_a096b246d83fc5": 2,
+    "t_c93b6ae0b080b3": 2,
+    "t_cfba475aac530a": 2,
+    "t_d1323870ab955a": 2,
+    "t_d4fa30db7f857c": 2,
+    "t_ff343c44f4b1ac": 2
+  }
+}
