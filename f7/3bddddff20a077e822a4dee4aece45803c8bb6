@@ -1,0 +1,31 @@
+tests/doctor.test.ts
+  s_f6475a826f11f7::t_a734a0a0335210 125-133,142,148-150
+  s_f6475a826f11f7::t_b27128e8f617d1 152-154
+src/doctor/rules/PACK_FILES_MISSING.ts
+  s_f6475a826f11f7::t_bf05eddc0676ad 25,28,35-36,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "f73bddddff20a077e822a4dee4aece45803c8bb6",
+  "prompts": {},
+  "sessions": {
+    "s_f6475a826f11f7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bfc0-4604-7a01-aa4d-486fb8e4aded",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "fireairforce <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7c5b08e0df7421": 2,
+    "t_813a8a13909974": 1,
+    "t_973c76965b4896": 2,
+    "t_a734a0a0335210": 2,
+    "t_b27128e8f617d1": 2,
+    "t_b419eae5f7506d": 2,
+    "t_bf05eddc0676ad": 2
+  }
+}
