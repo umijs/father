@@ -573,6 +573,16 @@ export default async function getDeclarations(
     }
 
     const tsHost = ts.createIncrementalCompilerHost(tsconfig.options);
+    const useDefaultBuildInfo =
+      tsconfig.options.incremental === true &&
+      tsconfig.options.tsBuildInfoFile === undefined;
+    const createHash = tsHost.createHash;
+    if (useDefaultBuildInfo && createHash) {
+      // Father redirects declarations. Keep its file versions and emit
+      // signatures distinct so tsc won't skip writing its own outputs.
+      tsHost.createHash = (text) => createHash(`father-dts:${text}`);
+    }
+
     const cacheKeys = inputFiles.reduce<Record<string, string>>(
       (ret, file) => ({
         ...ret,
@@ -593,8 +603,7 @@ export default async function getDeclarations(
         fsExtra.writeFileSync(tsconfig.options.tsBuildInfoFile, content);
       } else if (
         enableCache &&
-        tsconfig.options.incremental === true &&
-        tsconfig.options.tsBuildInfoFile === undefined &&
+        useDefaultBuildInfo &&
         fileName.endsWith('.tsbuildinfo')
       ) {
         fsExtra.ensureDirSync(path.dirname(fileName));
@@ -643,8 +652,26 @@ export default async function getDeclarations(
       }
     });
 
+    let rootNames = tsconfig.fileNames;
+    if (
+      enableCache &&
+      useDefaultBuildInfo &&
+      tsconfig.options.emitDeclarationOnly
+    ) {
+      // tsc -b can skip a declaration-only project before comparing hashes.
+      // An in-memory root distinguishes Father's redirected emit from tsc's
+      // project without changing the user's compiler options or writing files.
+      const { readFile, fileExists } = tsHost;
+      let marker = winPath(path.join(tscCacheDir, 'father.d.ts'));
+      while (fileExists(marker)) marker += '.d.ts';
+      tsHost.readFile = (file) =>
+        file === marker ? 'export {};' : readFile(file);
+      tsHost.fileExists = (file) => file === marker || fileExists(file);
+      rootNames = [...rootNames, marker];
+    }
+
     const incrProgram = ts.createIncrementalProgram({
-      rootNames: tsconfig.fileNames,
+      rootNames,
       options: tsconfig.options,
       host: tsHost,
     });
@@ -664,10 +691,11 @@ export default async function getDeclarations(
           : target[prop];
       },
     });
-    const result = incrProgram.emit(undefined, undefined, undefined, true, {
+    const program = incrProgram.getProgram();
+    const transformers = {
       afterDeclarations: [
         tsPathsTransformer(
-          incrProgram.getProgram(),
+          program,
           { afterDeclarations: true },
           // specific typescript instance, because this plugin is incompatible with typescript@4.9.x currently
           // but some project may declare typescript and some dependency manager will hoist project's typescript
@@ -675,7 +703,35 @@ export default async function getDeclarations(
           { ts: proxyTs },
         ),
       ],
-    });
+    };
+    const emitDeclarations = (source?: import('typescript').SourceFile) => {
+      const emitter = source ? program : incrProgram;
+      return emitter.emit(source, undefined, undefined, true, transformers);
+    };
+    const result = emitDeclarations();
+    const emitDiagnostics = [...result.diagnostics];
+
+    // The project's build info can outlive Father's declaration cache. Use
+    // the underlying program for inputs the incremental builder skipped.
+    if (useDefaultBuildInfo && !result.emitSkipped) {
+      const declarations = new Set<string>();
+      const maps = new Set<string>();
+      for (const item of output) {
+        (item.file.endsWith('.map') ? maps : declarations).add(item.sourceFile);
+      }
+      for (const file of inputFiles) {
+        if (
+          declarations.has(file) &&
+          (!tsconfig.options.declarationMap || maps.has(file))
+        ) {
+          continue;
+        }
+        const source = program.getSourceFile(file);
+        if (source) {
+          emitDiagnostics.push(...emitDeclarations(source).diagnostics);
+        }
+      }
+    }
 
     // save cache
     // why save cache before check compile error?
@@ -686,8 +742,8 @@ export default async function getDeclarations(
     // check compile error
     // ref: https://github.com/microsoft/TypeScript/wiki/Using-the-Compiler-API#a-minimal-compiler
     const allDiagnostics = ts
-      .getPreEmitDiagnostics(incrProgram.getProgram())
-      .concat(result.diagnostics);
+      .getPreEmitDiagnostics(program)
+      .concat(emitDiagnostics);
     // An error outside the build inputs can block declaration emit for the
     // whole project. Cached declarations can hide that failure.
     const emitBlocked =
