@@ -1,4 +1,4 @@
-import { glob, lodash } from '@umijs/utils';
+import { glob, lodash, winPath } from '@umijs/utils';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -38,12 +38,12 @@ export function getSourceDirs(
   bundlessConfigs: IBundlessConfig[],
 ) {
   const configDirs = lodash.uniq([
-    ...bundleConfigs.map((c) => path.dirname(c.entry)),
+    ...bundleConfigs.map((c) => winPath(path.dirname(c.entry))),
     ...bundlessConfigs.map((c) => c.input),
   ]);
 
-  return [...configDirs].filter((d, i) =>
-    configDirs.every((dir, j) => i === j || !d.startsWith(dir)),
+  return configDirs.filter(
+    (dir) => !configDirs.some((parent) => dir.startsWith(`${parent}/`)),
   );
 }
 
