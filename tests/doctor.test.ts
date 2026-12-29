@@ -1,4 +1,6 @@
+import fs from 'fs';
 import { mockProcessExit } from 'jest-mock-process';
+import os from 'os';
 import path from 'path';
 import * as cli from '../src/cli/cli';
 
@@ -83,7 +85,7 @@ test('doctor: error checkups', async () => {
 
   // PACK_FILES_MISSING
   expect(console.log).toHaveBeenCalledWith(
-    expect.stringContaining('will not be published'),
+    expect.stringMatching(/dist-extra.*will not be published/),
   );
 
   // CASE_SENSITIVE_PATHS
@@ -119,3 +121,39 @@ test('doctor: health', async () => {
     expect.stringContaining('looks fine'),
   );
 });
+
+test.each([
+  { entry: 'dist\\doctor', output: 'dist/doctor', included: false },
+  { entry: '././dist', output: 'dist/doctor', included: false },
+  { entry: 'dist', output: './dist/../dist-extra', included: false },
+  { entry: './dist/', output: 'dist-extra/../dist/doctor', included: true },
+  { entry: 'dist/', output: 'dist\\doctor', included: path.sep === '\\' },
+])(
+  'doctor: checks output $output against files entry $entry',
+  async ({ entry, output, included }) => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'father-doctor-'));
+    try {
+      fs.writeFileSync(
+        path.join(cwd, 'package.json'),
+        JSON.stringify({ name: 'doctor-fixture', files: [entry] }),
+      );
+      fs.writeFileSync(
+        path.join(cwd, '.fatherrc.js'),
+        `export default ${JSON.stringify({ cjs: { output } })};`,
+      );
+      process.env.APP_ROOT = cwd;
+      logSpy.mockClear();
+      await cli.run({ args: { _: ['doctor'], $0: 'node' } });
+      expect(logSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          included ? 'looks fine' : 'will not be published',
+        ),
+      );
+      if (!included) {
+        expect(logSpy).toHaveBeenCalledWith(expect.stringContaining(output));
+      }
+    } finally {
+      fs.rmSync(cwd, { recursive: true, force: true });
+    }
+  },
+);
