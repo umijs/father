@@ -1,4 +1,4 @@
-import { spawnSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -277,3 +277,51 @@ test('writes and updates default build info for explicit incremental builds', ()
   expect(build(true)).toMatchObject({ status: 0 });
   expect(fs.readFileSync(buildInfo, 'utf8')).not.toBe(previous);
 });
+
+test.each(['cleared', 'disabled'])(
+  'restores declarations with default build info and a %s Father cache',
+  (mode) => {
+    configure({ declaration: true, declarationMap: true, incremental: true });
+    if (mode === 'cleared') {
+      write('.fatherrc.js', 'export default { esm: {} };');
+    }
+
+    expect(build(true)).toMatchObject({ status: 0 });
+    const buildInfo = path.join(cwd, 'tsconfig.tsbuildinfo');
+    const previous = fs.readFileSync(buildInfo, 'utf8');
+    const declaration = path.join(cwd, 'dist/esm/index.d.ts');
+    const map = `${declaration}.map`;
+    const expected = fs.readFileSync(declaration, 'utf8');
+    const expectedMap = fs.readFileSync(map, 'utf8');
+    expect(expected).toContain('export declare const value = 1;');
+    expect(JSON.parse(expectedMap).file).toBe('index.d.ts');
+
+    if (mode === 'cleared') {
+      fs.rmSync(path.join(cwd, 'node_modules/.cache/father'), {
+        recursive: true,
+      });
+    }
+    expect(build(mode !== 'disabled')).toMatchObject({ status: 0 });
+    expect(fs.readFileSync(declaration, 'utf8')).toBe(expected);
+    expect(fs.readFileSync(map, 'utf8')).toBe(expectedMap);
+    expect(fs.readFileSync(buildInfo, 'utf8')).toBe(previous);
+  },
+);
+
+test.each([false, true])(
+  'tsc still emits its own declarations after Father with composite: %s',
+  (composite) => {
+    configure({ declaration: true, incremental: true, composite });
+    expect(build(true)).toMatchObject({ status: 0 });
+    expect(hasDeclaration()).toBe(true);
+
+    execFileSync(
+      process.execPath,
+      [require.resolve('typescript/bin/tsc'), '-p', '.'],
+      { cwd },
+    );
+    expect(fs.readFileSync(path.join(cwd, 'src/index.d.ts'), 'utf8')).toContain(
+      'export declare const value = 1;',
+    );
+  },
+);
