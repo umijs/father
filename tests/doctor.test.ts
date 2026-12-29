@@ -122,9 +122,15 @@ test('doctor: health', async () => {
   );
 });
 
-test.each(['dist\\doctor', '././dist'])(
-  'doctor: reports an unpublished output for files entry %s',
-  async (entry) => {
+test.each([
+  { entry: 'dist\\doctor', output: 'dist/doctor', included: false },
+  { entry: '././dist', output: 'dist/doctor', included: false },
+  { entry: 'dist', output: './dist/../dist-extra', included: false },
+  { entry: './dist/', output: 'dist-extra/../dist/doctor', included: true },
+  { entry: 'dist/', output: 'dist\\doctor', included: path.sep === '\\' },
+])(
+  'doctor: checks output $output against files entry $entry',
+  async ({ entry, output, included }) => {
     const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'father-doctor-'));
     try {
       fs.writeFileSync(
@@ -133,14 +139,19 @@ test.each(['dist\\doctor', '././dist'])(
       );
       fs.writeFileSync(
         path.join(cwd, '.fatherrc.js'),
-        "export default { cjs: { output: 'dist/doctor' } };",
+        `export default ${JSON.stringify({ cjs: { output } })};`,
       );
       process.env.APP_ROOT = cwd;
       logSpy.mockClear();
       await cli.run({ args: { _: ['doctor'], $0: 'node' } });
       expect(logSpy).toHaveBeenCalledWith(
-        expect.stringMatching(/dist\/doctor.*will not be published/),
+        expect.stringContaining(
+          included ? 'looks fine' : 'will not be published',
+        ),
       );
+      if (!included) {
+        expect(logSpy).toHaveBeenCalledWith(expect.stringContaining(output));
+      }
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true });
     }
