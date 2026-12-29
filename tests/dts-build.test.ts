@@ -46,6 +46,14 @@ function build(cache = false) {
   return run('build', cache);
 }
 
+function runTsc(mode: '-p' | '-b') {
+  execFileSync(
+    process.execPath,
+    [require.resolve('typescript/bin/tsc'), mode, '.'],
+    { cwd },
+  );
+}
+
 function hasDeclaration() {
   return fs.existsSync(path.join(cwd, 'dist/esm/index.d.ts'));
 }
@@ -315,13 +323,35 @@ test.each([false, true])(
     expect(build(true)).toMatchObject({ status: 0 });
     expect(hasDeclaration()).toBe(true);
 
-    execFileSync(
-      process.execPath,
-      [require.resolve('typescript/bin/tsc'), '-p', '.'],
-      { cwd },
-    );
+    runTsc('-p');
     expect(fs.readFileSync(path.join(cwd, 'src/index.d.ts'), 'utf8')).toContain(
       'export declare const value = 1;',
     );
   },
 );
+
+test('tsc -b emits and refreshes declaration-only outputs after Father', () => {
+  configure({
+    declaration: true,
+    declarationMap: true,
+    incremental: true,
+    composite: true,
+    emitDeclarationOnly: true,
+  });
+  const declaration = path.join(cwd, 'src/index.d.ts');
+  const map = `${declaration}.map`;
+
+  expect(build(true)).toMatchObject({ status: 0 });
+  expect(fs.existsSync(declaration)).toBe(false);
+  runTsc('-b');
+  expect(fs.readFileSync(declaration, 'utf8')).toContain('const value = 1;');
+  const previousMap = fs.readFileSync(map, 'utf8');
+
+  write('src/index.ts', 'export const changedName = 2;');
+  expect(build(true)).toMatchObject({ status: 0 });
+  runTsc('-b');
+  expect(fs.readFileSync(declaration, 'utf8')).toContain(
+    'const changedName = 2;',
+  );
+  expect(fs.readFileSync(map, 'utf8')).not.toBe(previousMap);
+});

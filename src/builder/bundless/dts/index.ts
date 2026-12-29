@@ -652,8 +652,26 @@ export default async function getDeclarations(
       }
     });
 
+    let rootNames = tsconfig.fileNames;
+    if (
+      enableCache &&
+      useDefaultBuildInfo &&
+      tsconfig.options.emitDeclarationOnly
+    ) {
+      // tsc -b can skip a declaration-only project before comparing hashes.
+      // An in-memory root distinguishes Father's redirected emit from tsc's
+      // project without changing the user's compiler options or writing files.
+      const { readFile, fileExists } = tsHost;
+      let marker = winPath(path.join(tscCacheDir, 'father.d.ts'));
+      while (fileExists(marker)) marker += '.d.ts';
+      tsHost.readFile = (file) =>
+        file === marker ? 'export {};' : readFile(file);
+      tsHost.fileExists = (file) => file === marker || fileExists(file);
+      rootNames = [...rootNames, marker];
+    }
+
     const incrProgram = ts.createIncrementalProgram({
-      rootNames: tsconfig.fileNames,
+      rootNames,
       options: tsconfig.options,
       host: tsHost,
     });
