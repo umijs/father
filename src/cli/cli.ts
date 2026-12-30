@@ -29,12 +29,13 @@ export async function run(_opts?: IOpts) {
       boolean: ['version'],
     });
   const command = args._[0];
+  // Exit cleanly on Ctrl+C so pnpm does not report an error.
+  /* istanbul ignore next -- @preserve */
+  const handleSigint = () => process.exit(0);
 
   if (command === DEV_COMMAND) {
     process.env.NODE_ENV = 'development';
-    // handle ctrl+c and exit with 0, to avoid pnpm exit with error
-    /* istanbul ignore next -- @preserve */
-    process.on('SIGINT', () => process.exit(0));
+    process.on('SIGINT', handleSigint);
   } else if (BUILD_COMMANDS.includes(command)) {
     process.env.NODE_ENV = 'production';
   }
@@ -54,8 +55,9 @@ export async function run(_opts?: IOpts) {
     if (command === DEV_COMMAND) {
       async function listener(data: any) {
         if (data?.type === 'RESTART') {
-          // off self
+          // Remove this run's listeners before registering the next ones.
           process.off('message', listener);
+          process.off('SIGINT', handleSigint);
 
           // restart
           run({ args });
