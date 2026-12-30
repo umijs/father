@@ -6,6 +6,11 @@ import getDeclarations, {
   getTsconfig,
   withTsconfigCache,
 } from '../src/builder/bundless/dts';
+import {
+  getBabelPresetReactOpts,
+  getEsbuildJsxOpts,
+  getSWCTransformReactOpts,
+} from '../src/builder/utils';
 
 const ENV_KEYS = [
   'FATHER_TSCONFIG_NAME',
@@ -49,6 +54,35 @@ afterEach(() => {
     }
   });
   fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test.each(['react-jsx', 'react-jsxdev'])(
+  'uses jsxImportSource for the %s runtime',
+  (jsx) => {
+    writeConfig({ compilerOptions: { jsx, jsxImportSource: 'vue' } });
+    const expected = {
+      runtime: 'automatic',
+      importSource: 'vue',
+      development: false,
+    };
+    expect(getBabelPresetReactOpts({}, cwd)).toEqual(expected);
+    expect(getSWCTransformReactOpts({}, cwd)).toEqual(expected);
+    expect(getEsbuildJsxOpts({}, cwd)).toEqual({
+      jsx: 'automatic',
+      jsxImportSource: 'vue',
+      jsxDev: false,
+    });
+  },
+);
+
+test('keeps the default import source and classic transform intact', () => {
+  writeConfig({ compilerOptions: { jsx: 'react-jsx' } });
+  expect(getEsbuildJsxOpts({}, cwd)).not.toHaveProperty('jsxImportSource');
+  writeConfig({ compilerOptions: { jsx: 'react' } });
+  expect(getEsbuildJsxOpts({}, cwd)).toEqual({
+    jsx: 'transform',
+    jsxDev: false,
+  });
 });
 
 test('scans a shared tsconfig only once for files in different directories', () => {

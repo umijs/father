@@ -34,8 +34,8 @@ export function getBaseTransformReactOpts(pkg: IApi['pkg'], cwd: string) {
 
   /* istanbul ignore else -- @preserve */
   if (tsconfig?.options?.jsx !== undefined) {
-    // respect tsconfig first, `4` means `react-jsx`
-    isNewJSX = tsconfig.options?.jsx === 4;
+    // Both react-jsx and react-jsxdev use the automatic runtime.
+    isNewJSX = tsconfig.options.jsx === 4 || tsconfig.options.jsx === 5;
   } else if (reactVer) {
     // fallback to match react versions which support new JSX transform
     // ref: https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html#how-to-upgrade-to-the-new-jsx-transform
@@ -56,6 +56,10 @@ export function getBaseTransformReactOpts(pkg: IApi['pkg'], cwd: string) {
     ...(isNewJSX ? {} : { importSource: undefined }),
   };
 
+  if (isNewJSX && tsconfig?.options.jsxImportSource) {
+    opts.importSource = tsconfig.options.jsxImportSource;
+  }
+
   return opts;
 }
 
@@ -74,7 +78,11 @@ export function getSWCTransformReactOpts(pkg: IApi['pkg'], cwd: string) {
 export function getEsbuildJsxOpts(
   pkg: IApi['pkg'],
   cwd: string,
-): { jsx?: 'automatic' | 'transform'; jsxDev?: boolean } {
+): {
+  jsx?: 'automatic' | 'transform';
+  jsxDev?: boolean;
+  jsxImportSource?: string;
+} {
   const baseOpts = getBaseTransformReactOpts(pkg, cwd);
 
   if (!baseOpts) {
@@ -89,7 +97,7 @@ export function getEsbuildJsxOpts(
         ? ('automatic' as const)
         : ('transform' as const),
     jsxDev: baseOpts.development,
-    // jsxImportSource defaults to 'react' when jsx is 'automatic'
+    ...(baseOpts.importSource && { jsxImportSource: baseOpts.importSource }),
   };
 }
 

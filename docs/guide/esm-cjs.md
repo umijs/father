@@ -41,6 +41,21 @@ export default {
 
 更多配置项可参考 [配置项](../config.md)。
 
+## 使用 Vue 的 JSX 运行时
+
+对于提供 `vue/jsx-runtime` 的 Vue 版本，可在 `tsconfig.json` 中同时指定自动转换模式和导入来源。Babel、SWC 和 esbuild 转换 TSX 时会从 Vue 导入 JSX 辅助函数。
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "vue"
+  }
+}
+```
+
+此设置只改变运行时导入。需要转换 Vue 专用指令时，还需要相应的 JSX 插件。
+
 ## Node.js 原生 ESM
 
 传统 `module` 字段供打包工具使用，并不保证其中的路径能被 Node.js 直接加载。father 可以按包类型选择产物后缀，并同步补全模块引用和声明文件：
