@@ -2,7 +2,9 @@ import fs from 'fs';
 import { mockProcessExit } from 'jest-mock-process';
 import os from 'os';
 import path from 'path';
+import { createConfigProviders } from '../src/builder/config';
 import * as cli from '../src/cli/cli';
+import { getSourceDirs } from '../src/doctor';
 
 const CASES_DIR = path.join(__dirname, 'fixtures/doctor');
 const mockExit = mockProcessExit();
@@ -23,6 +25,19 @@ afterAll(() => {
   mockExit.mockRestore();
   delete process.env.APP_ROOT;
   jest.unmock('./fixtures/doctor/errors/node_modules/esm/index.js');
+});
+
+test('doctor: keep sibling inputs while deduplicating nested directories', () => {
+  const { bundless } = createConfigProviders(
+    {
+      esm: { input: 'src', overrides: { 'src/nested': {} } },
+      cjs: { input: 'src-extra' },
+    },
+    {},
+    path.join(CASES_DIR, 'health'),
+  );
+  const inputs = [...bundless.esm!.configs, ...bundless.cjs!.configs];
+  expect(getSourceDirs([], inputs)).toEqual(['src', 'src-extra']);
 });
 
 test('doctor: warn checkups', async () => {
