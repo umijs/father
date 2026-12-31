@@ -86,6 +86,16 @@ export function getTsconfig(cwd: string) {
   }
 }
 
+export function getTsconfigDisplayPath(
+  cwd: string,
+  config: NonNullable<ParsedTsconfig>,
+) {
+  const file = config.options.configFilePath;
+  return typeof file === 'string'
+    ? winPath(path.relative(cwd, file))
+    : 'tsconfig.json';
+}
+
 function getTransformPaths(tsconfig: NonNullable<ParsedTsconfig>, cwd: string) {
   const transformPaths: Record<string, string[]> = {};
 
@@ -522,21 +532,23 @@ export default async function getDeclarations(
   };
 
   if (tsconfig) {
+    const configName = getTsconfigDisplayPath(opts.cwd, tsconfig);
+
     // check tsconfig error
     /* istanbul ignore if -- @preserve */
     if (tsconfig.errors.length) {
       throw new Error(
-        `Error parsing tsconfig.json content: ${chalk.redBright(
+        `Error parsing ${configName} content: ${chalk.redBright(
           ts.flattenDiagnosticMessageText(tsconfig.errors[0].messageText, '\n'),
         )}`,
       );
     }
 
-    // warn if noEmit is false
+    // warn if noEmit is true
     /* istanbul ignore if -- @preserve */
     if (tsconfig.options.declaration && tsconfig.options.noEmit === true) {
       logger.warn(
-        'tsconfig.json `noEmit` is true, will not emit declaration files!',
+        `${configName} \`noEmit\` is true, will not emit declaration files!`,
       );
 
       return output;

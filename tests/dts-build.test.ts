@@ -21,7 +21,11 @@ function configure(compilerOptions: Record<string, boolean>) {
   );
 }
 
-function run(command: 'build' | 'doctor', cache = false) {
+function run(
+  command: 'build' | 'doctor',
+  cache = false,
+  configName = 'tsconfig.json',
+) {
   const result = spawnSync(
     process.execPath,
     [path.resolve(__dirname, '../bin/father.js'), command],
@@ -33,7 +37,7 @@ function run(command: 'build' | 'doctor', cache = false) {
         APP_ROOT: cwd,
         FATHER_CACHE: cache ? '' : 'none',
         FATHER_CACHE_DIR: 'node_modules/.cache/father',
-        FATHER_TSCONFIG_NAME: 'tsconfig.json',
+        FATHER_TSCONFIG_NAME: configName,
         NODE_PATH: '',
       },
     },
@@ -70,6 +74,40 @@ beforeEach(() => {
 
 afterEach(() => {
   fs.rmSync(cwd, { recursive: true, force: true });
+});
+
+test('doctor names the selected TypeScript config when inputs are missing', () => {
+  configure({ declaration: true });
+  write('outside/other.ts', 'export const other = 1;');
+  write(
+    'tsconfig.build.json',
+    JSON.stringify({
+      compilerOptions: { declaration: true },
+      include: ['outside'],
+    }),
+  );
+
+  const result = run('doctor', false, 'tsconfig.build.json');
+  expect(result.status).toBe(1);
+  expect(result.log).toContain(
+    'No source file included in tsconfig.build.json',
+  );
+  expect(result.log).toContain('Add source directory to tsconfig.build.json');
+});
+
+test('build names the selected TypeScript config when noEmit blocks declarations', () => {
+  configure({ declaration: true });
+  write(
+    'tsconfig.build.json',
+    JSON.stringify({
+      extends: './tsconfig.json',
+      compilerOptions: { noEmit: true },
+    }),
+  );
+
+  const result = run('build', false, 'tsconfig.build.json');
+  expect(result.status).toBe(1);
+  expect(result.log).toContain('tsconfig.build.json `noEmit` is true');
 });
 
 test('doctor and build agree on a dot-prefixed input directory', () => {
