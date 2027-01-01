@@ -41,6 +41,21 @@ export default {
 
 For more configuration options, refer to the [Configuration Guide](../config.en-US.md).
 
+## Using the Vue JSX runtime
+
+For Vue versions that provide `vue/jsx-runtime`, select the automatic transform and its import source in `tsconfig.json`. Babel, SWC and esbuild will import JSX helpers from Vue when transforming TSX.
+
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "vue"
+  }
+}
+```
+
+This setting only selects the runtime. Vue-specific directives still require a suitable JSX plugin.
+
 ## Native ESM in Node.js
 
 The traditional `module` field is intended for bundlers and does not guarantee that Node.js can load its paths directly. Father can choose output extensions according to package types and align module references and declarations:
