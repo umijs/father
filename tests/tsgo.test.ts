@@ -1,244 +1,179 @@
+import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
-import { mockProcessExit } from 'jest-mock-process';
 import os from 'os';
 import path from 'path';
-import { resolveTsgoBin } from '../src/builder/bundless/dts';
-import * as cli from '../src/cli/cli';
+import { resolveTsgoCompiler } from '../src/builder/bundless/dts/tsgo';
 import { distToMap } from './utils';
 
 const CASE_DIR = path.join(__dirname, 'fixtures/tsgo-dts');
-const mockExit = mockProcessExit();
-const tmpDirs: string[] = [];
-const hasNativeTypeScript = (() => {
-  for (const packageName of [
-    'typescript',
-    '@typescript/native',
-    '@typescript/native-preview',
-  ]) {
-    try {
-      const pkgPath = require.resolve(`${packageName}/package.json`, {
-        paths: [CASE_DIR],
-      });
-      const pkg = fs.readFileSync(pkgPath, 'utf-8');
-      if (
-        packageName !== '@typescript/native-preview' &&
-        Number(JSON.parse(pkg).version.split('.')[0]) < 7
-      ) {
-        continue;
-      }
-      return true;
-    } catch {}
-  }
 
-  return false;
-})();
+describe('resolve the project TypeScript compiler', () => {
+  let cwd: string;
 
-beforeAll(() => {
-  process.env.FATHER_CACHE = 'none';
-});
-
-afterAll(() => {
-  delete process.env.APP_ROOT;
-  delete process.env.FATHER_CACHE;
-  tmpDirs.forEach((dir) => {
-    fs.rmSync(dir, { recursive: true, force: true });
+  beforeEach(() => {
+    cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'father-tsgo-'));
   });
-  mockExit.mockRestore();
-});
 
-function createCompilerFixture(
-  packageName: string,
-  pkgJson: Record<string, any>,
-  binPath: string,
-  extraFiles: string[] = [],
-  fixtureCwd?: string,
-) {
-  const cwd =
-    fixtureCwd || fs.mkdtempSync(path.join(os.tmpdir(), 'father-tsgo-'));
-  if (!fixtureCwd) {
-    tmpDirs.push(cwd);
-  }
-
-  const pkgDir = path.join(cwd, 'node_modules', ...packageName.split('/'));
-  const fullBinPath = path.join(pkgDir, binPath);
-  fs.mkdirSync(path.dirname(fullBinPath), { recursive: true });
-  extraFiles.forEach((file) => {
-    fs.mkdirSync(path.dirname(path.join(pkgDir, file)), { recursive: true });
-    fs.writeFileSync(path.join(pkgDir, file), '#!/usr/bin/env node\n');
+  afterEach(() => {
+    fs.rmSync(cwd, { recursive: true, force: true });
   });
-  fs.writeFileSync(
-    path.join(pkgDir, 'package.json'),
-    JSON.stringify({ name: packageName, ...pkgJson }),
-  );
-  fs.writeFileSync(fullBinPath, '#!/usr/bin/env node\n');
 
-  return { cwd, binPath };
-}
-
-function createLegacyNativeAliasFixture(cwd: string) {
-  createCompilerFixture(
-    '@typescript/native',
-    { name: 'typescript', version: '6.0.3', bin: { tsc: 'bin/tsc' } },
-    'bin/tsc',
-    [],
-    cwd,
-  );
-}
-
-function createNativePreviewFixture(
-  pkgJson: Record<string, any>,
-  binPath: string,
-  extraFiles: string[] = [],
-) {
-  const fixture = createCompilerFixture(
-    '@typescript/native-preview',
-    pkgJson,
-    binPath,
-    extraFiles,
-  );
-  createLegacyNativeAliasFixture(fixture.cwd);
-  return fixture;
-}
-
-test('resolve stable TypeScript 7', () => {
-  const fixture = createCompilerFixture(
-    'typescript',
-    {
-      version: '7.0.2',
-      type: 'module',
-      bin: { tsc: './bin/tsc' },
-    },
-    'bin/tsc',
-    ['lib/tsc.js'],
-  );
-
-  const resolvedBin = resolveTsgoBin(fixture.cwd);
-
-  expect(fs.existsSync(resolvedBin)).toBe(true);
-  expect(
-    path.normalize(resolvedBin).endsWith(path.normalize('lib/tsc.js')),
-  ).toBe(true);
-});
-
-test('ignore the legacy TypeScript package API', () => {
-  const fixture = createCompilerFixture(
-    'typescript',
-    { version: '6.0.3', bin: { tsc: 'bin/tsc' } },
-    'bin/tsc',
-    ['lib/tsc.js'],
-  );
-  createLegacyNativeAliasFixture(fixture.cwd);
-
-  expect(() => resolveTsgoBin(fixture.cwd)).toThrow('requires `typescript@^7`');
-});
-
-test('resolve the official TypeScript 7 side-by-side alias', () => {
-  const legacyFixture = createCompilerFixture(
-    'typescript',
-    { version: '6.0.3', bin: { tsc6: 'bin/tsc6' } },
-    'bin/tsc6',
-    ['lib/tsc6.js'],
-  );
-  createCompilerFixture(
-    '@typescript/native',
-    {
-      name: 'typescript',
-      version: '7.0.2',
-      type: 'module',
-      bin: { tsc: './bin/tsc' },
-    },
-    'bin/tsc',
-    ['lib/tsc.js'],
-    legacyFixture.cwd,
-  );
-
-  const resolvedBin = resolveTsgoBin(legacyFixture.cwd);
-
-  expect(
-    path
-      .normalize(resolvedBin)
-      .endsWith(path.normalize('@typescript/native/lib/tsc.js')),
-  ).toBe(true);
-});
-
-test('fall back to native preview for legacy TypeScript projects', () => {
-  const legacyFixture = createCompilerFixture(
-    'typescript',
-    { version: '6.0.3', bin: { tsc: 'bin/tsc' } },
-    'bin/tsc',
-    ['lib/tsc.js'],
-  );
-  createLegacyNativeAliasFixture(legacyFixture.cwd);
-  createCompilerFixture(
-    '@typescript/native-preview',
-    { version: '7.0.0-dev.20260629.1', bin: { tsgo: 'bin/tsgo' } },
-    'bin/tsgo',
-    ['lib/tsgo.js'],
-    legacyFixture.cwd,
-  );
-
-  const resolvedBin = resolveTsgoBin(legacyFixture.cwd);
-
-  expect(
-    path
-      .normalize(resolvedBin)
-      .endsWith(path.normalize('@typescript/native-preview/lib/tsgo.js')),
-  ).toBe(true);
-});
-
-test('resolve tsgo bin from package bin field with file extension', () => {
-  const fixture = createNativePreviewFixture(
-    { bin: { tsgo: 'bin/tsgo.js' } },
-    'bin/tsgo.js',
-  );
-
-  const resolvedBin = resolveTsgoBin(fixture.cwd);
-
-  expect(fs.existsSync(resolvedBin)).toBe(true);
-  expect(
-    path.normalize(resolvedBin).endsWith(path.normalize(fixture.binPath)),
-  ).toBe(true);
-});
-
-test('resolve tsgo js entry when package bin field is extensionless', () => {
-  const fixture = createNativePreviewFixture(
-    { bin: { tsgo: 'bin/tsgo' } },
-    'bin/tsgo',
-    ['lib/tsgo.js'],
-  );
-
-  const resolvedBin = resolveTsgoBin(fixture.cwd);
-
-  expect(fs.existsSync(resolvedBin)).toBe(true);
-  expect(
-    path.normalize(resolvedBin).endsWith(path.normalize('lib/tsgo.js')),
-  ).toBe(true);
-});
-
-test('resolve legacy tsgo.js bin when package bin field is unavailable', () => {
-  const fixture = createNativePreviewFixture({}, 'bin/tsgo.js');
-
-  const resolvedBin = resolveTsgoBin(fixture.cwd);
-
-  expect(fs.existsSync(resolvedBin)).toBe(true);
-  expect(
-    path.normalize(resolvedBin).endsWith(path.normalize(fixture.binPath)),
-  ).toBe(true);
-});
-
-(hasNativeTypeScript ? test : test.skip)(
-  'build: bundless native TypeScript dts',
-  async () => {
-    process.env.APP_ROOT = CASE_DIR;
-    await cli.run({
-      args: { _: ['build'], $0: 'node' },
-    });
-
-    const fileMap = distToMap(path.join(CASE_DIR, 'dist'));
-
-    expect(fileMap['esm/index.d.ts']).toContain('./value');
-    expect(fileMap['esm/value.d.ts']).toContain(
-      'export declare const value = "tsgo"',
+  function install(name: string, version: string) {
+    const dir = path.join(cwd, 'node_modules', name);
+    const bin = name === '@typescript/native-preview' ? 'tsgo' : 'tsc';
+    fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'bin'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'package.json'),
+      JSON.stringify({
+        name: 'typescript',
+        version,
+        bin: { [bin]: `./bin/${bin}` },
+        exports: { './package.json': './package.json', './async': './api.js' },
+      }),
     );
-  },
-);
+    fs.writeFileSync(path.join(dir, 'api.js'), '');
+    fs.writeFileSync(path.join(dir, 'bin', bin), '');
+    fs.writeFileSync(path.join(dir, 'lib', `${bin}.js`), '');
+    // Windows may expand an 8.3 temporary directory during module resolution.
+    return {
+      api: expect.stringContaining(path.join('node_modules', name, 'api.js')),
+      cli: expect.stringContaining(
+        path.join('node_modules', name, 'lib', `${bin}.js`),
+      ),
+    };
+  }
+
+  test('prefers a direct installation over the native alias', () => {
+    const direct = install('typescript', '7.1.2');
+    install('@typescript/native', '7.1.3');
+    expect(resolveTsgoCompiler(cwd)).toEqual({
+      kind: 'api',
+      entry: direct.api,
+    });
+  });
+
+  test('uses the alias when the direct installation is too old', () => {
+    install('typescript', '7.0.2');
+    const alias = install('@typescript/native', '7.1.2');
+    expect(resolveTsgoCompiler(cwd)).toEqual({ kind: 'api', entry: alias.api });
+  });
+
+  test('prefers the direct TypeScript 7 CLI over the alias and preview', () => {
+    const direct = install('typescript', '7.0.2');
+    install('@typescript/native', '7.1.1');
+    install('@typescript/native-preview', '7.2.0');
+    expect(resolveTsgoCompiler(cwd)).toEqual({
+      kind: 'cli',
+      entry: direct.cli,
+    });
+  });
+
+  test('supports the TypeScript 7.0 CLI under the native alias', () => {
+    install('typescript', '6.0.2');
+    const alias = install('@typescript/native', '7.0.2');
+    expect(resolveTsgoCompiler(cwd)).toEqual({ kind: 'cli', entry: alias.cli });
+  });
+
+  test('never runs the TypeScript 6 CLI or the preview API', () => {
+    install('typescript', '6.0.2');
+    install('@typescript/native', '6.0.2');
+    const preview = install('@typescript/native-preview', '7.2.0');
+    expect(resolveTsgoCompiler(cwd)).toEqual({
+      kind: 'cli',
+      entry: preview.cli,
+    });
+  });
+});
+
+// Exercise native ESM loading in Node, outside Jest's CommonJS runtime.
+test('builds declarations and maps with the side-by-side native API', () => {
+  execFileSync(
+    process.execPath,
+    [path.resolve(__dirname, '../bin/father.js'), 'build'],
+    {
+      cwd: CASE_DIR,
+      env: { ...process.env, APP_ROOT: CASE_DIR, FATHER_CACHE: 'none' },
+    },
+  );
+  const files = distToMap(path.join(CASE_DIR, 'dist'));
+  expect(files['esm/index.d.ts']).toContain("from './value'");
+  expect(files['esm/value.d.ts']).toContain(
+    'export declare const value = "tsgo"',
+  );
+  expect(JSON.parse(files['esm/index.d.ts.map'])).toMatchObject({
+    file: 'index.d.ts',
+    sources: ['../../src/index.ts'],
+  });
+});
+
+test('older Node versions use the CLI and warn only once across rebuilds', () => {
+  const dts = path.resolve(__dirname, '../dist/builder/bundless/dts');
+  const result = spawnSync(
+    process.execPath,
+    [
+      '-e',
+      `
+      const getDeclarations = require(process.argv[1]).default;
+      const path = require('path');
+      delete process.getBuiltinModule;
+      const files = ['index.ts', 'value.ts'].map(name => path.resolve('src', name));
+      const build = () => getDeclarations(files, { cwd: process.cwd(), compiler: 'tsgo' });
+      (async () => {
+        await build();
+        console.log(JSON.stringify(await build()));
+      })();
+    `,
+      dts,
+    ],
+    {
+      cwd: CASE_DIR,
+      encoding: 'utf8',
+      env: { ...process.env, FATHER_CACHE: 'none' },
+    },
+  );
+  expect(result.status).toBe(0);
+  expect(result.stderr.match(/legacy CLI/g)).toHaveLength(1);
+  expect(result.stdout).toContain("from './value'");
+});
+
+test('only returns requested sources and keeps intermediate output in memory', () => {
+  const dts = path.resolve(__dirname, '../dist/builder/bundless/dts');
+  const stdout = execFileSync(
+    process.execPath,
+    [
+      '-e',
+      `
+    const getDeclarations = require(process.argv[1]).default;
+    const path = require('path');
+    const source = path.resolve('src/index.ts');
+    getDeclarations([source], {
+      cwd: process.cwd(),
+      compiler: 'tsgo',
+      getOutputDir: file => path.resolve(file.endsWith('index.ts') ? 'dist/esm' : 'dist/values'),
+    }).then(result => console.log(JSON.stringify(result)));
+  `,
+      dts,
+    ],
+    {
+      cwd: CASE_DIR,
+      encoding: 'utf8',
+      // A regular file in place of the cache directory prevents temp-file emit.
+      env: {
+        ...process.env,
+        FATHER_CACHE: 'none',
+        FATHER_CACHE_DIR: 'src/index.ts',
+      },
+    },
+  );
+
+  const files: { file: string; content: string }[] = JSON.parse(stdout);
+  expect(files.map((item) => item.file).sort()).toEqual([
+    'index.d.ts',
+    'index.d.ts.map',
+  ]);
+  expect(files.find((item) => item.file === 'index.d.ts')?.content).toContain(
+    "from '../values/value'",
+  );
+  expect(fs.existsSync(path.join(CASE_DIR, 'src/index.d.ts'))).toBe(false);
+});

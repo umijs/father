@@ -87,6 +87,7 @@
     "rimraf": "^3.0.2",
     "ts-node": "^10.9.1",
     "tsx": "^4.16.3",
+    "typescript7": "npm:typescript@7.1.2",
     "zx": "^4.3.0"
   },
   "packageManager": "pnpm@8.6.9",
