@@ -7,5 +7,8 @@ test(`version`, async () => {
   });
   const version = require('../package.json').version;
   expect(global.console.log).toHaveBeenCalledWith(`father@${version}`);
+  expect(global.console.log).toHaveBeenCalledWith(
+    `esbuild@${require('esbuild/package.json').version}`,
+  );
   spy.mockRestore();
 });

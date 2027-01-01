@@ -9,10 +9,15 @@ export default (api: IApi) => {
       const version = require('../../package.json').version;
       if (!args.quiet) {
         const versions = [`father@${version}`];
-        // parts version
-        const parts = ['@vercel/ncc', 'typescript', '@microsoft/api-extractor'];
+        // The Bundless transformer uses father's direct esbuild dependency.
+        const parts = [
+          'esbuild',
+          '@vercel/ncc',
+          'typescript',
+          '@microsoft/api-extractor',
+        ];
         // @umijs/bundler-utils
-        const utilsParts = ['@babel/core', 'esbuild'];
+        const utilsParts = ['@babel/core'];
         // @umijs/bundler-webpack
         const bundlerParts = ['webpack'];
         utilsParts.forEach((part) => {
