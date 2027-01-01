@@ -1,6 +1,10 @@
 import { winPath } from '@umijs/utils';
 import path from 'path';
-import { getTsconfig, getTsconfigPath } from '../../builder/bundless/dts';
+import {
+  getTsconfig,
+  getTsconfigDisplayPath,
+  getTsconfigPath,
+} from '../../builder/bundless/dts';
 import type { IApi } from '../../types';
 
 export default (api: IApi) => {
@@ -21,12 +25,11 @@ export default (api: IApi) => {
         );
 
         if (!hasSource) {
+          const configName = getTsconfigDisplayPath(api.cwd, tsconfig);
           return {
             type: 'error',
-            problem:
-              'No source file included in tsconfig.json, so even if the `declaration` option is enabled, no `.d.ts` dist files will be generated',
-            solution:
-              "Add source directory to tsconfig.json `include` option, or disable the `declaration` option if you don't need `.d.ts` dist files",
+            problem: `No source file included in ${configName}, so even if the \`declaration\` option is enabled, no \`.d.ts\` dist files will be generated`,
+            solution: `Add source directory to ${configName} \`include\` option, or disable the \`declaration\` option if you don't need \`.d.ts\` dist files`,
           };
         }
       }
