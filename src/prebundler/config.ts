@@ -2,7 +2,7 @@ import {
   ExtractorConfig,
   IExtractorConfigPrepareOptions,
 } from '@microsoft/api-extractor';
-import { winPath } from '@umijs/utils';
+import { semver, winPath } from '@umijs/utils';
 import path from 'path';
 import { IApi, IFatherPreBundleConfig } from '../types';
 import {
@@ -112,10 +112,31 @@ export function getConfig(opts: {
   cwd: string;
   pkg: IApi['pkg'];
 }) {
-  // external project dependencies by default
-  const pkgExternals: IFatherPreBundleConfig['extraExternals'] = Object.keys(
-    Object.assign({}, opts.pkg.dependencies, opts.pkg.peerDependencies),
-  ).reduce((r, dep) => ({ ...r, [dep]: dep }), {});
+  const projectDeps: Record<string, string> = {
+    ...opts.pkg.dependencies,
+    ...opts.pkg.peerDependencies,
+  };
+  function getProjectExternals(pkg: IApi['pkg']) {
+    const externals: Record<string, string> = {};
+    for (const [name, provided] of Object.entries(projectDeps)) {
+      const required =
+        pkg.optionalDependencies?.[name] ??
+        pkg.dependencies?.[name] ??
+        pkg.peerDependencies?.[name];
+      // A consumer can install any version allowed by the project's range.
+      // Preserve the existing behavior for aliases and other non-semver specs.
+      if (
+        required &&
+        semver.validRange(required) &&
+        semver.validRange(provided) &&
+        !semver.subset(provided, required)
+      ) {
+        continue;
+      }
+      externals[name] = name;
+    }
+    return externals;
+  }
   const depExternals: IFatherPreBundleConfig['extraExternals'] = {};
   const dtsDepExternals: IFatherPreBundleConfig['extraExternals'] = {};
   const config: IPreBundleConfig = { deps: {}, dts: {} };
@@ -201,7 +222,7 @@ export function getConfig(opts: {
     });
 
     depConfig.nccConfig.externals = {
-      ...pkgExternals,
+      ...getProjectExternals(depConfig.pkg),
       ...rltDepExternals,
       ...extraExternals,
     };
@@ -209,6 +230,7 @@ export function getConfig(opts: {
 
   // process externals for dts
   Object.values(config.dts).forEach((dtsConfig) => {
+    const pkgExternals = getProjectExternals(dtsConfig.pkg);
     const rltDepExternals = getRltExternalsFromDeps(
       {
         ...depExternals,
