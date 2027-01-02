@@ -104,11 +104,10 @@ test('doctor: error checkups', async () => {
   );
 
   // CASE_SENSITIVE_PATHS
-  // why only win32 and drawin?
-  // because Windows and macOS are case-insensitive by default
-  if (['win32', 'drawin'].includes(process.platform)) {
+  // The resolver must find camelCase.ts through the mismatched import first.
+  if (fs.existsSync(path.join(CASES_DIR, 'errors/src/CamelCase.ts'))) {
     expect(console.log).toHaveBeenCalledWith(
-      expect.stringContaining('the corresponding path'),
+      expect.stringMatching(/CamelCase.*corresponding path.*camelCase\.ts/),
     );
   }
 
